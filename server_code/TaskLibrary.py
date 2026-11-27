@@ -194,12 +194,26 @@ for _p in PACKS:
     for _ids in _p["ids"].values():
         assert len(_ids) == len(set(_ids)) == 8 and all(i in BY_ID for i in _ids), _p["key"]
 
+# $34 lifetime (lifetime_config.py): free people get the Wiggle party pack and its 20 tasks; the other packs and the
+# rest of the 100 tasks need lifetime access. While the gate is off (no Stripe key) everything stays free.
+FREE_PACK = "wiggle"
+FREE_IDS: set = set(i for _ids in PACKS_BY_KEY[FREE_PACK]["ids"].values() for i in _ids)
+assert len(FREE_IDS) == 20, len(FREE_IDS)
+for _t in TASKS:
+    _t["free"] = _t["id"] in FREE_IDS
+
+
+def locked_ids(ids):
+    """The task ids in `ids` that need lifetime access (Lifetime.unlocked decides whether that matters)."""
+    return [i for i in ids if i not in FREE_IDS]
+
 
 def packs_public():
     """The packs as the browser shows them (each age's task texts, so the card can say what's inside)."""
     return {"ages": [{"key": a["key"], "label": a["label"], "note": a["note"]} for a in AGES],
             "packs": [{"key": p["key"], "title": p["title"], "text": p["text"], "icon": p["icon"], "flavour": p["flavour"],
-                       "tasks": {age: [BY_ID[i]["text"] for i in ids] for age, ids in p["ids"].items()}} for p in PACKS]}
+                       "tasks": {age: [BY_ID[i]["text"] for i in ids] for age, ids in p["ids"].items()},
+                       "free": p["key"] == FREE_PACK} for p in PACKS]}
 
 
 @anvil.server.callable

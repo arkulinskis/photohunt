@@ -11,7 +11,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import DemoData, Game, Media, TaskLibrary, Vision
+from . import DemoData, Game, Lifetime, Media, TaskLibrary, Vision
 
 
 def _hunt(hunt_id, me, write=True):
@@ -103,6 +103,8 @@ def create_pack_hunt(pack, ages):
     age = TaskLibrary.AGES_BY_KEY.get(ages if isinstance(ages, str) else "")
     if pk is None or age is None:
         return C.fail("Pick a pack and the kids' ages.")
+    if pk["key"] != TaskLibrary.FREE_PACK and not Lifetime.unlocked(me):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     if C.rate_limited("create_hunt", 30, 3600):
         return C.fail("That's a lot of new hunts in one hour. Try again a little later.")
     if len([h for h in app_tables.hunts.search(owner=me) if not h["is_demo"]]) >= 60:
@@ -280,6 +282,8 @@ def add_library_tasks(hunt_id, task_ids):
     ids = [i for i in (task_ids or []) if isinstance(i, str) and i in TaskLibrary.BY_ID][:Game.MAX_TREASURES]
     if not ids:
         return C.fail("Pick at least one task.")
+    if TaskLibrary.locked_ids(ids) and not Lifetime.unlocked(me):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     n = len(Game.treasures(h))
     if n + len(ids) > Game.MAX_TREASURES:
         return C.fail("That would make more than %d treasures. Pick fewer tasks." % Game.MAX_TREASURES)

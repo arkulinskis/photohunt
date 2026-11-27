@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import PacksTemplate
-from ... import router, state
+from ... import lifetime, router, state
 
 AGE_KEY = "ph_pack_age"
 
@@ -51,6 +51,8 @@ class Packs(PacksTemplate):
         if not state.me():
             router.remember_after("#home")
             router.go("auth", "signup")
+            return
+        if not pack.get("free", True) and not lifetime.gate("Every ready-made pack"):
             return
         if button is not None:
             button.enabled = False

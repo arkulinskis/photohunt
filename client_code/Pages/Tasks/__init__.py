@@ -2,7 +2,7 @@ import anvil.server
 from anvil import *
 
 from ._anvil_designer import TasksTemplate
-from ... import router, state
+from ... import lifetime, router, state
 from ...Dialogs.TaskPicker import library
 
 
@@ -62,6 +62,8 @@ class Tasks(TasksTemplate):
         hid = self.hunt_drop.selected_value
         ids = [t["id"] for t in self.tasks if t["_picked"]]
         if not hid or not ids:
+            return
+        if any(not t.get("free", True) for t in self.tasks if t["_picked"]) and not lifetime.gate("All 100 party tasks"):
             return
         r = state.call("add_library_tasks", hid, ids)
         if r:

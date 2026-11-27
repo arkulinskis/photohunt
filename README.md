@@ -70,6 +70,17 @@ theme/assets/ph-cam.js `PH.sig64`); the server scores it against the grown-up's 
 race with five players (album), the Try-me Hunt **CAKE42** anyone can play (any photo counts, no photos kept), a task party
 in the lobby, a voice riddle hunt. Little Sam's Photo Bingo, code **BINGO9**, is open to anyone like CAKE42 (a 3x3 card).
 
+## Lifetime access ($34)
+
+One payment unlocks the paid part for good. It is **off until the App Secret `stripe_secret_key` is set**: until then
+everything is free and no prices or locks show. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+
+- **Free**: making and playing any hunt (photos, voice clues, bingo), the Wiggle party pack and its 20 tasks.
+- **Lifetime**: all 100 voiced party tasks (task picker, Tasks page) and every ready-made pack.
+- Code: `server_code/Lifetime.py` + `client_code/lifetime.py` (shared, do not edit here), wording in
+  `server_code/lifetime_config.py`, free tasks = `TaskLibrary.FREE_PACK`. Server checks in `Hunts.add_library_tasks` and
+  `Hunts.create_pack_hunt`. Buy: Profile, "Lifetime access". Admin, Overview, "Lifetime sales ($34)".
+
 ## Setting it up in Anvil (once)
 
 1. Anvil editor: **Create app → Clone from GitHub**, paste `https://github.com/arkulinskis/photohunt`.

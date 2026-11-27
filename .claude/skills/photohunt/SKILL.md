@@ -142,6 +142,9 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   instead of media: `python -I tools/make_demo_art.py` redraws them.
 - **New task in the library**: server_code/TaskLibrary.py `_RAW` (keep exactly 100, or change the assert and the copy
   that says 100: landing, Tasks page, task picker, README). Never reuse an id.
+- **New paid feature ($34 lifetime)**: client handler starts with `if not lifetime.gate("Feature"): return`
+  (`from ... import lifetime`); the server function checks `if not Lifetime.unlocked(me): return C.fail(Lifetime.LOCKED_MESSAGE)`;
+  list it in server_code/lifetime_config.py `PAID`. Gate off (no `stripe_secret_key`) = everything free, unchanged.
 - **Test hook**: startup.py sets `window.phCall(name, argsJson)` so tools/ui/*.js can make hunts quickly.
 - **Kids' pages** (router.KID_PAGES) get the Shell class `no-chrome` (no header, footer, tab bar).
 

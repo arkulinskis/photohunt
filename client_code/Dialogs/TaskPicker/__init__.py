@@ -2,7 +2,7 @@ import anvil.server
 from anvil import *
 
 from ._anvil_designer import TaskPickerTemplate
-from ... import state
+from ... import lifetime, state
 
 _lib: dict = {}
 
@@ -63,6 +63,8 @@ class TaskPicker(TaskPickerTemplate):
     @handle("add_button", "click")
     def add_button_click(self, **event_args):
         ids = [t["id"] for t in self.tasks if t["_picked"]]
+        if any(not t.get("free", True) for t in self.tasks if t["_picked"]) and not lifetime.gate("All 100 party tasks"):
+            return
         r = anvil.server.call("add_library_tasks", self.h["id"], ids)
         if not r.get("ok"):
             self.message.text, self.message.visible = r.get("error") or "That didn't work.", True

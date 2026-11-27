@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import PackCardTemplate
-from ... import state
+from ... import lifetime, state
 
 
 class PackCard(PackCardTemplate):
@@ -18,6 +18,8 @@ class PackCard(PackCardTemplate):
         self.dom_nodes["summary"].textContent = "The %d tasks for %s" % (len(tasks), str(p.get("_age_label") or "").lower())
         if p.get("_signed_in"):
             self.make_button.text = "Make this hunt"
+            if not p.get("free", True) and lifetime.badge():   # only once a Stripe key is set and not yet bought
+                self.make_button.text = "Make this hunt (%s)" % lifetime.badge()
         else:
             self.make_button.text = "Sign up to use it"
             self.make_button.role = ["btn", "btn-block", "ic-user"]
