@@ -644,7 +644,7 @@ metadata:
 name: PhotoHunt
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=33b811ded4"></script>
+    <script src="_/theme/legal-kit.js?v=e2d38812b8"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/photohunt.json and run seo.py, not here) -->
     <link rel="canonical" href="https://photohunt.anvil.app/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -701,7 +701,7 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="8tb2pwh" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=c5d6530225">
-    <link rel="stylesheet" href="_/theme/app.css?v=6385d35ad2">
+    <link rel="stylesheet" href="_/theme/app.css?v=8c67084b01">
     <meta name="ph-qrscan" content="_/theme/ph-qrscan.js?v=1a9709d79f">
     <script src="_/theme/ph-qrgen.js?v=e830b4bcc5"></script>
     <script src="_/theme/ph-art.js?v=cb02f2680b"></script>

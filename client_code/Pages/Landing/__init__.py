@@ -4,6 +4,10 @@ from ._anvil_designer import LandingTemplate
 from ... import ph, router, state
 
 
+# The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
+YT_VIDEO = "FHK7txELJ58"
+
+
 class Landing(LandingTemplate):
     """#landing, the front page: the promise (polaroids drop in around the cake and light its candles), how it works,
     the three kinds of hunt, features, FAQ. Static copy lives in the template; only the variations are set here:
@@ -11,6 +15,7 @@ class Landing(LandingTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         me = state.me()
         self.guest_cta.visible = not me
         self.member_cta.visible = bool(me)
@@ -22,3 +27,10 @@ class Landing(LandingTemplate):
                    "sub": "Keep playing as %s" % g.get("name", ""), "topper": "star", "colour": "lemon"} for c, g in ph.games().items()]
         self.saved_panel.items = saved[:6]
         self.saved_box.visible = bool(saved)
+
+    def _play(self, event):
+        """Swap the video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
+        self.dom_nodes["yt_frame"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_VIDEO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="PhotoHunt video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
