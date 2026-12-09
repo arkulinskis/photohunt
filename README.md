@@ -7,7 +7,7 @@ Built on [Anvil](https://anvil.works) as native Anvil Forms (Python + HTML templ
 RepeatingPanels).
 
 - **App repo:** github.com/arkulinskis/photohunt (branch `master`). Anvil pulls `master`.
-- **Live:** not published yet (planned https://photohunt.anvil.app)
+- **Live:** not published yet (planned https://photohunt.arvifun.com)
 
 ## What it does
 

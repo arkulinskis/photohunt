@@ -74,7 +74,7 @@ SEO = {
   ]
  ],
  "free": True,
- "site": "https://photohunt.anvil.app",
+ "site": "https://photohunt.arvifun.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {

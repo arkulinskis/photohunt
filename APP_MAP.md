@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Make a photo scavenger hunt in five minutes: snap things at home, kids scan a QR code and race to find and photograph them.
-**Live:** https://photohunt.anvil.app · **Repo:** github.com/arkulinskis/photohunt · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://photohunt.arvifun.com · **Repo:** github.com/arkulinskis/photohunt · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/photohunt/SKILL.md`
 
 ## How to change it
