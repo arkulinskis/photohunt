@@ -606,7 +606,7 @@ metadata:
 name: PhotoHunt
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=85a9397c5b"></script>
+    <script src="_/theme/legal-kit.js?v=ae395da6f5"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/photohunt.json and run seo.py, not here) -->
     <link rel="canonical" href="https://photohunt.arvifun.com/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
