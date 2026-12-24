@@ -75,7 +75,93 @@ SEO = {
  ],
  "free": True,
  "site": "https://photohunt.arvifun.com",
- "updated": "2026-12-09",
+ "guides": [
+  {
+   "path": "/photo-scavenger-hunt-ideas",
+   "title": "Photo scavenger hunt ideas for kids' birthday parties",
+   "description": "Indoor photo scavenger hunt ideas for ages 3 to 12: what to photograph, riddles to copy, how many items to use, and simple rules that keep it fair.",
+   "intro": [
+    "In a photo hunt, children find things and photograph them instead of collecting them. Nothing gets lost or broken, it works on a rainy day, and you end up with an album."
+   ],
+   "sections": [
+    {
+     "h2": "What to photograph, by age",
+     "paras": [],
+     "table": {
+      "head": [
+       "Age",
+       "How many",
+       "Ideas"
+      ],
+      "rows": [
+       [
+        "3 to 5",
+        "5, big and easy",
+        "A teddy, a red cup, a pillow, a shoe, a banana"
+       ],
+       [
+        "6 to 8",
+        "6 to 8",
+        "The teapot, something stripy, a clock, a book with an animal on it, a spoon as long as your hand"
+       ],
+       [
+        "9 to 12",
+        "8 to 10",
+        "Close-ups: the pattern on a rug, a door hinge, the letter on a key, one corner of a painting"
+       ]
+      ]
+     }
+    },
+    {
+     "h2": "Riddles you can copy",
+     "paras": [
+      "I have hands but I never clap. (A clock)",
+      "I get wetter the more I dry. (A towel)",
+      "I have a neck but no head. (A bottle)",
+      "I'm full of holes but I still hold water. (A sponge)",
+      "I have teeth but I never bite. (A comb)"
+     ]
+    },
+    {
+     "h2": "Rules that keep it fair",
+     "paras": [
+      "Say which rooms are open and close the other doors.",
+      "Nothing inside cupboards, ovens or bags, and nothing higher than the smallest child can see.",
+      "Put things back where they were.",
+      "Mix ages in teams, and give the camera to the youngest first."
+     ]
+    },
+    {
+     "h2": "How long does it take?",
+     "paras": [
+      "Ten to twenty minutes suits most groups. Have one extra item ready for the team that finishes first, and end with something for everyone, such as looking at the pictures together."
+     ]
+    },
+    {
+     "h2": "Let PhotoHunt run it",
+     "paras": [
+      "With PhotoHunt you snap five to ten things on your phone and show a QR code. The children scan it on a tablet, with no account, and photograph what they find. Magic match compares the pictures, and close calls go to a grown-up. Each find lights a candle on a cake, and afterwards there is an album and certificates to print. It is free."
+     ]
+    }
+   ],
+   "faq": [
+    [
+     "Do children need their own phones?",
+     "No. One tablet per team is enough, or one for the whole party."
+    ],
+    [
+     "Can you do a photo hunt in a small flat?",
+     "Yes. Use close-ups instead of more rooms: a button, a tap or a cushion's pattern is hard to recognise up close."
+    ]
+   ]
+  }
+ ],
+ "hub": [
+  "ArviFun",
+  "https://arvifun.com/",
+  "Games, creative studios and apps for doing things together with friends and family."
+ ],
+ "updated": "2026-12-23",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#FFF4F6",
@@ -160,6 +246,8 @@ def llms_txt(o):
     pages = [[g["title"], g["path"]] for g in guides()] + list(s.get("pages") or [])
     if pages:  # more pages worth reading: [title, path]
         out += ["## Pages", ""] + ["- [%s](%s%s)" % (n, o, p) for n, p in pages] + [""]
+    for sec in s.get("hub_sections") or []:
+        out += ["## %s" % sec["name"], ""] + ["- [%s](%s): %s" % (n, u, d) for n, u, d in sec["apps"]] + [""]
     if s.get("same_as"):
         out += ["## %s elsewhere" % s["name"], ""] + ["- %s" % u for u in s["same_as"]] + [""]
     if s.get("keywords"):
@@ -331,9 +419,22 @@ Questions: <a href="mailto:arkvital@outlook.com">arkvital@outlook.com</a>. A sho
        "desc": e(s["description"]), "kw": e(", ".join(s.get("keywords", []))), "o": e(o), "icon": e(s.get("icon", "og-image.png")),
        "ld": _ld(o), "style": _style(), "title": e(s["title"]), "paras": paras, "who": who,
        "dis": ("<p>%s</p>" % e(s["disambiguation"])) if s.get("disambiguation") else "",
-       "guide_block": _guide_list(o) + "\n" if guides() else "",
+       "guide_block": (_guide_list(o) + "\n" if guides() else "") + _apps_list() + _hub_link(),
        "feat_block": ("<h2>What you can do</h2><ul>%s</ul>" % feats) if feats else "",
        "faq_block": ("<h2>Questions</h2>%s" % faq) if faq else ""}
+
+
+def _apps_list():
+    """Hub sites only (from portfolio.json): plain links to every app of the hub, so crawlers find them without JavaScript."""
+    e = html.escape
+    return "".join("<h2>%s</h2><ul>%s</ul>\n" % (e(sec["name"]), "".join(
+        '<li><a href="%s">%s</a>: %s</li>' % (e(u), e(n), e(d)) for n, u, d in sec["apps"])) for sec in SEO.get("hub_sections") or [])
+
+
+def _hub_link():
+    """Apps that belong to a hub (portfolio.json): one plain link back to it."""
+    h, e = SEO.get("hub"), html.escape
+    return '<p>%s is part of <a href="%s">%s</a>: %s</p>\n' % (e(SEO["name"]), e(h[1]), e(h[0]), e(h[2])) if h else ""
 
 
 def _guide_list(o, skip=None):
