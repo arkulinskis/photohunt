@@ -1,0 +1,29 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-book">
+      <div anvil:name="gone" class="ui-empty"><i class="ic ic-image"></i><h2>This photo book isn't here</h2><p>The hunt may have been deleted.</p><a class="ui-btn primary" href="#home">Back to Party HQ</a></div>
+      <div anvil:name="main">
+        <a class="hk-back" anvil:name="back_link" href="#home"><i class="ic ic-back"></i>Party album</a>
+        <div class="pn-bar">
+          <div>
+            <h1>Photo book and thank-you pages</h1>
+            <p class="page-sub-p">A cover and one page per child or team, with their own finds. Give each family the page of their own child.</p>
+          </div>
+          <anvil-component type="Button" name="print_button" prop:text="Print or save as PDF" prop:role='["btn", "btn-primary", "btn-lg", "ic-printer"]'></anvil-component>
+        </div>
+        <div class="pn-book-grid">
+          <div class="pn-ask">
+            <label class="ui-field"><span>Title on the cover</span><anvil-component type="TextBox" name="title_box"></anvil-component></label>
+            <label class="ui-field"><span>Your thank-you words</span><anvil-component type="TextArea" name="thanks_box" prop:height="96"></anvil-component></label>
+            <p class="fine muted">Write {name} where the child's or team's name should go.</p>
+            <div class="pn-q" role="group" aria-labelledby="bk1"><h2 id="bk1">Design</h2><anvil-component type="RepeatingPanel" name="designs_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+            <div class="pn-q" role="group" aria-labelledby="bk2"><h2 id="bk2">Pages</h2><anvil-component type="RepeatingPanel" name="pages_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+            <p class="fine muted"><i class="ic ic-lock"></i> The book is made here in your browser. Nothing is published or sent anywhere. To keep it, choose "Save as PDF" in the print window.</p>
+            <anvil-component type="Label" name="until" prop:role='["msg-note"]'></anvil-component>
+          </div>
+          <div class="pn-paper" anvil:dom-node="paper"></div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

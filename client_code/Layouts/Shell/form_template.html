@@ -15,7 +15,7 @@ layout_metadata:
       <div class="ui-header-right">
         <div class="ui-row" anvil:name="guest_actions">
           <a class="ui-btn ghost" href="#auth">Sign in</a>
-          <a class="ui-btn primary" href="#auth/signup">Make a hunt</a>
+          <a class="ui-btn primary" href="#plan">Plan a party</a>
         </div>
         <div anvil:name="member_actions">
           <anvil-component type="Button" name="avatar_button" prop:role='["avatar"]' prop:tooltip="Your account"></anvil-component>
@@ -25,6 +25,7 @@ layout_metadata:
               <anvil-component type="Label" name="menu_email" prop:role='["menu-email"]'></anvil-component>
             </div>
             <a href="#profile"><i class="ic ic-user"></i>Your profile</a>
+            <button type="button" anvil:name="lifetime_link" anvil:on-dom:click="self.lifetime_click"><i class="ic ic-gift"></i>Lifetime access</button>
             <a href="#admin" anvil:name="admin_link"><i class="ic ic-shield"></i>Admin</a>
             <div class="ui-menu-block"><span class="small muted">Appearance</span>
               <div class="ui-seg" role="group" aria-label="Appearance">
@@ -56,6 +57,9 @@ layout_metadata:
       <div class="ui-footer-links">
         <a href="/about">About</a>
         <a href="#join">Join a hunt</a>
+        <a href="#plan">Plan a party</a>
+        <a href="#themes">Theme parties</a>
+        <a href="#school">Classes and camps</a>
         <a href="#tasks">Party tasks</a>
         <a href="https://prepsto.com/#f/8tb2pwh" target="_blank" rel="noopener" data-prepsto-open>Submit feedback</a>
         <button type="button" data-lk-open="overview">Privacy &amp; Terms</button>

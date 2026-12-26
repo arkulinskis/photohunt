@@ -38,7 +38,7 @@
 
   /* ---- a border and corner drawings for each theme */
   function wave(x0, x1, y, step, amp) { var d = 'M' + x0 + ' ' + y, x = x0, up = 1; while (x < x1) { d += 'q' + step / 2 + ' ' + (-amp * up) + ' ' + step + ' 0'; x += step; up = -up; } return d; }
-  function foot(x, y, r, c, s) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + (s || 1) + ')" fill="' + c + '"><path d="M0 9c-6 0-7-6-5-9l-4-9c0-3 4-3 5 0l3 6 0-9c1-3 4-3 5 0l0 9 4-6c2-3 5-2 5 1l-6 9c2 4 0 8-7 8z"/></g>'; }
+  function foot(x, y, r, c, s) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + (s || 1) + ')" fill="' + c + '"><path d="M0 11c-5 0-7-5-5-9L-12-5c-2-3 0-6 3-5l6 4L-2-14c0-4 4-4 4 0l1 8 6-4c3-1 5 2 3 5L5 2c2 4 0 9-5 9z"/></g>'; }
   function fern(x, y, r, c, s) { var g = '<path d="M0 0C3-14 3-30-2-46" fill="none" stroke="' + c + '" stroke-width="2.500"/>'; for (var i = 0; i < 7; i++) { var yy = -5 - i * 6, l = 15 - i * 1.700; g += '<path d="M2 ' + yy + 'q' + l * .6 + ' -7 ' + l + ' -4q-6 6-' + l + ' 4zM1 ' + yy + 'q-' + l * .6 + ' -7-' + l + ' -4q6 6 ' + l + ' 4z" fill="' + c + '"/>'; } return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + (s || 1) + ')">' + g + '</g>'; }
   function lens(x, y, s, t) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + t.ink + '" stroke-width="3" stroke-linecap="round"><path d="M12 12l17 17" stroke-width="9"/><path d="M12 12l17 17" stroke="' + t.second + '" stroke-width="4.500"/><circle r="15" fill="#EAF5FB"/><path d="M-8-4c2-4 5-5 8-5" stroke="#fff" fill="none"/></g>'; }
   function ship(x, y, s, t) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + t.ink + '" stroke-width="2.400" stroke-linejoin="round"><path d="M-34 6h68c-3 13-9 19-16 19h-36c-8 0-13-7-16-19z" fill="#A9714B"/><path d="M0 6v-52M-20 6v-34" fill="none"/><path d="M3-42c16 3 24 16 22 34H3z" fill="#fff"/><path d="M-3-30c-12 2-18 11-18 24H-3z" fill="' + t.soft + '"/><path d="M0-46l-14 5 14 5z" fill="' + t.second + '"/><circle cx="-12" cy="14" r="2.500" fill="#fff"/><circle cx="2" cy="14" r="2.500" fill="#fff"/><circle cx="16" cy="14" r="2.500" fill="#fff"/></g>'; }
@@ -125,12 +125,9 @@
   }
 
   function topper(o, size) { return '<span class="pps-top" style="width:' + size + 'px">' + PH.topperSvg(o) + '</span>'; }
-  function badge(m, size) { return topper({ topper: m.badge, colour: m.band === 'little' ? 'pink' : m.band === 'big' ? 'blue' : 'mint' }, size); }
-  var BADGE = { star: 'Star', heart: 'Heart', moon: 'Moon', flower: 'Flower', fish: 'Fish', rocket: 'Rocket' };
   function crew(members) {
     if (!members || !members.length) return '';
-    var rank = { little: 0, middle: 1, big: 2 }, best = Math.max.apply(null, members.map(function (m) { return rank[m.band]; })), mixed = members.some(function (m) { return rank[m.band] < best; });
-    return '<div class="pps-crew">' + members.map(function (m) { return '<div>' + badge(m, 62) + '<b>' + BADGE[m.badge] + '</b><span>' + (!mixed ? 'reads and finds in turn' : rank[m.band] === best ? 'reads the clue' : 'finds the thing') + '</span><i></i></div>'; }).join('') + '</div>';
+    return '<div class="pps-crew">' + PH.crewRoles(members).map(function (m) { return '<div>' + topper({ topper: m.badge, colour: PH.badgeColour(m.band) }, 62) + '<b>' + m.name + '</b><span>' + m.role + '</span><i></i></div>'; }).join('') + '</div>';
   }
   var tick = '<span class="pps-tick"></span>';
 
@@ -143,7 +140,10 @@
         '<p class="pps-small">' + (d.url ? 'One tablet for the team. Scan the code and tap your animal.' : 'Read each task out loud, then find it together.') + (d.team.members && d.team.members.length ? ' Write a name next to each picture if you like.' : '') + '</p>' };
     },
     run: function (d) {
-      return { theme: d.theme, html: '<h1>' + esc(d.title) + '</h1>' + (d.sub ? '<p class="pps-lead">' + esc(d.sub) + '</p>' : '') + '<table class="pps-run">' + d.rows.map(function (r) { return '<tr><th>' + esc(r.at) + '</th><td><b>' + esc(r.what) + '</b><br>' + esc(r.tip) + '</td></tr>'; }).join('') + '</table>' + (d.prep && d.prep.length ? '<h2>Put ready</h2><ul class="pps-prep">' + d.prep.map(function (p) { return '<li>' + tick + esc(p) + '</li>'; }).join('') + '</ul>' : '') };
+      return { theme: d.theme, html: '<h1>' + esc(d.title) + '</h1>' + (d.sub ? '<p class="pps-lead">' + esc(d.sub) + '</p>' : '') + '<table class="pps-run">' + d.rows.map(function (r) { return '<tr><th>' + esc(r.at) + '</th><td><b>' + esc(r.what) + '</b><br>' + esc(r.tip) + '</td></tr>'; }).join('') + '</table>' + '' };
+    },
+    prep: function (d) {
+      return { theme: d.theme, html: '<h1>Put ready before the party</h1><ul class="pps-prep">' + d.items.map(function (p) { return '<li>' + tick + esc(p) + '</li>'; }).join('') + '</ul>' + (d.stop ? '<h2>Teams</h2><p>' + esc(d.stop) + '</p>' : '') };
     },
     tasks: function (d) {
       return { theme: d.theme, html: '<h1>' + esc(d.title) + '</h1><p class="pps-lead">' + esc(d.sub || 'Tick a candle for every one you find.') + '</p><ol class="pps-tasks' + (d.items.length > 8 ? ' tight' : '') + '">' + d.items.map(function (t, i) { return '<li>' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '<span class="pps-n">' + (i + 1) + '</span>') + '<span>' + esc(t.text) + '</span><span class="pps-candle">' + svg(26, 54, '<rect x="8" y="20" width="10" height="32" rx="3" fill="#fff" stroke="' + INK + '" stroke-width="2"/><path d="M13 20v-5" stroke="' + INK + '" stroke-width="2"/><path d="M13 2c5 6 5 10 0 12-5-2-5-6 0-12z" fill="#fff" stroke="' + INK + '" stroke-width="1.600" stroke-dasharray="2.500 2"/>') + '</span></li>'; }).join('') + '</ol>' + (d.foot ? '<p class="pps-small">' + esc(d.foot) + '</p>' : '') };
@@ -185,6 +185,7 @@
     }
   };
   PH.SHEETS = Object.keys(S);
+  PH.themeArt = function (key) { return svg(640, 320, art(key)); };
 
   function build(list) {
     var out = '', half = '';

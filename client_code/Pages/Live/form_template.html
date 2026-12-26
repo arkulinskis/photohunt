@@ -1,50 +1,78 @@
 <anvil-form layout="PhotoHunt.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap lv">
+    <div class="ui-wrap lv pn-live">
       <div anvil:name="gone" class="ui-empty"><i class="ic ic-flag"></i><h2>This hunt isn't here</h2><p>It may have been deleted.</p><a class="ui-btn primary" href="#home">Back to Party HQ</a></div>
       <div anvil:name="main">
         <a class="hk-back" anvil:name="back_link" href="#home"><i class="ic ic-back"></i>Hunt kitchen</a>
-        <div class="lv-head">
-          <div>
+        <div class="pn-live-top">
+          <div class="pn-live-stage" anvil:name="stage">
+            <div class="pn-cake3d" anvil:dom-node="cake3d"><div class="nd-still"><anvil-component type="PhotoHunt.Components.Cake" name="flat_cake"></anvil-component></div></div>
+            <div class="pn-count"><b anvil:dom-node="count"></b><span anvil:dom-node="count_sub"></span></div>
+            <div class="pn-big-side" anvil:name="big_side">
+              <anvil-component type="Label" name="big_title" prop:role='["pn-big-title"]'></anvil-component>
+              <div class="pn-big-qr"><anvil-component type="PhotoHunt.Components.QrCode" name="big_qr" prop:label="QR code to join the hunt"></anvil-component></div>
+              <anvil-component type="Label" name="big_code" prop:role='["sh-code"]'></anvil-component>
+              <anvil-component type="Label" name="big_clock" prop:role='["lv-clock-n"]'></anvil-component>
+              <anvil-component type="Button" name="big_close" prop:text="Close the big screen" prop:role='["btn", "ic-x"]'></anvil-component>
+            </div>
+          </div>
+          <div class="pn-live-panel">
             <anvil-component type="Label" name="title" prop:role='["page-title"]'></anvil-component>
             <div class="hk-chips"><anvil-component type="Label" name="status" prop:role='["badge"]'></anvil-component><anvil-component type="Label" name="players_count" prop:role='["badge"]'></anvil-component></div>
-          </div>
-          <div class="lv-clock" role="timer" aria-live="off">
-            <anvil-component type="Label" name="clock" prop:role='["lv-clock-n"]'></anvil-component>
-            <anvil-component type="Label" name="clock_sub" prop:role='["fine-print"]'></anvil-component>
+            <div class="pn-live-clock" role="timer" aria-live="off">
+              <anvil-component type="Label" name="clock" prop:role='["lv-clock-n"]'></anvil-component>
+              <anvil-component type="Label" name="clock_sub" prop:role='["fine-print"]'></anvil-component>
+            </div>
+            <div class="lv-controls">
+              <anvil-component type="Button" name="start_button" prop:text="Start the hunt" prop:role='["btn", "btn-primary", "btn-lg", "ic-play"]'></anvil-component>
+              <anvil-component type="Button" name="reset_button" prop:text="Play again" prop:role='["btn", "btn-primary", "ic-refresh"]'></anvil-component>
+              <a class="ui-btn primary" anvil:name="show_link" href="#home"><i class="ic ic-play"></i>Party show</a>
+              <a class="ui-btn" anvil:name="album_link" href="#home"><i class="ic ic-image"></i>Party album</a>
+              <anvil-component type="Button" name="big_button" prop:text="Big screen" prop:role='["btn", "ic-tv"]'></anvil-component>
+            </div>
+            <anvil-component type="Label" name="hint" prop:role='["fine-print"]'></anvil-component>
+            <section class="pn-pace" anvil:name="pace_box" aria-label="Pace of the party">
+              <h2>Pace of the party</h2>
+              <div class="pn-pace-row">
+                <anvil-component type="Button" name="pause_button" prop:text="Pause" prop:role='["btn", "btn-primary", "ic-pause"]'></anvil-component>
+                <anvil-component type="Button" name="slower_button" prop:text="5 more minutes" prop:role='["btn", "ic-plus"]'></anvil-component>
+                <anvil-component type="Button" name="faster_button" prop:text="5 minutes less" prop:role='["btn", "ic-timer"]'></anvil-component>
+                <anvil-component type="Button" name="cake_button" prop:text="Cake in 5 minutes" prop:role='["btn", "ic-cake"]'></anvil-component>
+                <anvil-component type="Button" name="surprise_button" prop:text="Surprise task" prop:role='["btn", "ic-gift"]'></anvil-component>
+                <anvil-component type="Button" name="rain_button" prop:text="It rains" prop:role='["btn", "ic-rain"]'></anvil-component>
+                <anvil-component type="Button" name="end_button" prop:text="End the hunt" prop:role='["btn", "btn-ghost", "ic-stop"]'></anvil-component>
+              </div>
+              <anvil-component type="Label" name="rain_note" prop:role='["fine-print"]'></anvil-component>
+            </section>
           </div>
         </div>
-        <div class="lv-controls">
-          <anvil-component type="Button" name="start_button" prop:text="Start the hunt" prop:role='["btn", "btn-primary", "btn-lg", "ic-play"]'></anvil-component>
-          <anvil-component type="Button" name="extend_button" prop:text="5 more minutes" prop:role='["btn", "ic-plus"]'></anvil-component>
-          <anvil-component type="Button" name="end_button" prop:text="End the hunt" prop:role='["btn", "ic-stop"]'></anvil-component>
-          <anvil-component type="Button" name="reset_button" prop:text="Play again" prop:role='["btn", "btn-primary", "ic-refresh"]'></anvil-component>
-          <a class="ui-btn" anvil:name="album_link" href="#home"><i class="ic ic-image"></i>Party album</a>
-          <a class="ui-btn primary" anvil:name="show_link" href="#home"><i class="ic ic-play"></i>Party show</a>
-        </div>
-        <anvil-component type="Label" name="hint" prop:role='["msg-note"]'></anvil-component>
+
+        <section class="pn-sees" aria-labelledby="sees-h">
+          <h2 id="sees-h">What the children see now</h2>
+          <div class="pn-tablet"><b anvil:dom-node="sees_head"></b><span anvil:dom-node="sees_sub"></span><small anvil:dom-node="sees_more"></small></div>
+        </section>
+
         <div class="lv-grid">
           <div class="lv-main">
-            <section class="ui-card lv-sec" anvil:name="review_box">
+            <section class="pn-open" anvil:name="review_box">
               <h2>Photos to check <anvil-component type="Label" name="review_count" prop:role='["badge", "badge-brand"]'></anvil-component></h2>
               <anvil-component type="RepeatingPanel" name="review_panel" prop:item_template="PhotoHunt.Items.ReviewCard" prop:role='["review-grid"]'></anvil-component>
               <p class="muted" anvil:name="no_review">Nothing to check. When a photo is close (or you check every photo), it shows up here.</p>
             </section>
-            <section class="ui-card lv-sec">
+            <section class="pn-open">
               <h2>Players</h2>
-              <div class="lv-team" anvil:name="team_box"><anvil-component type="PhotoHunt.Components.Cake" name="team_cake"></anvil-component><anvil-component type="Label" name="team_text" prop:role='["strong"]'></anvil-component></div>
               <anvil-component type="RepeatingPanel" name="players_panel" prop:item_template="PhotoHunt.Items.PlayerRow" prop:role='["player-list"]'></anvil-component>
               <p class="muted" anvil:name="no_players">No one has joined yet. Show the kids the QR code.</p>
             </section>
           </div>
           <aside class="lv-side">
-            <section class="ui-card lv-sec lv-join">
+            <section class="pn-open lv-join">
               <h2>Join the hunt</h2>
               <div class="sh-qr"><anvil-component type="PhotoHunt.Components.QrCode" name="qr" prop:label="QR code to join the hunt"></anvil-component></div>
               <anvil-component type="Label" name="code" prop:role='["sh-code"]'></anvil-component>
               <p class="fine muted">Scan with the tablet camera, or type the code in Join a hunt.</p>
             </section>
-            <section class="ui-card lv-sec">
+            <section class="pn-open">
               <h2>What's happening</h2>
               <anvil-component type="RepeatingPanel" name="feed_panel" prop:item_template="PhotoHunt.Items.FeedRow" prop:role='["feed-list"]'></anvil-component>
               <p class="muted" anvil:name="no_feed">Finds show up here as they happen.</p>

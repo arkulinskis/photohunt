@@ -12,7 +12,7 @@ class PlayerRow(PlayerRowTemplate):
         p = self.item
         total = p.get("total") or 0
         found = p.get("team_found") if p.get("_together") else p.get("found", 0)
-        self.dom_nodes["rank"].textContent = "" if p.get("_together") else str(p.get("rank", ""))
+        self.dom_nodes["rank"].textContent = "" if (p.get("_together") or p.get("_quiet")) else str(p.get("rank", ""))
         self.topper.topper, self.topper.colour = p["topper"], p["colour"]
         self.here.visible = bool(p.get("online"))
         over = p.get("_status") == "finished"

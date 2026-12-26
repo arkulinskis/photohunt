@@ -11,13 +11,25 @@
           </div>
           <div class="ui-row">
             <a class="ui-btn primary" anvil:name="show_link" href="#home"><i class="ic ic-play"></i>Party show</a>
+            <a class="ui-btn" anvil:name="book_link" href="#home"><i class="ic ic-book"></i>Photo book</a>
             <anvil-component type="Button" name="print_button" prop:text="Print certificates" prop:role='["btn", "ic-printer"]'></anvil-component>
             <anvil-component type="Button" name="make_button" prop:text="Make one like this" prop:role='["btn", "ic-copy"]'></anvil-component>
             <anvil-component type="Button" name="wipe_button" prop:text="Delete kids' photos" prop:role='["btn", "btn-ghost", "ic-trash"]'></anvil-component>
           </div>
         </div>
+        <section class="pn-keep" anvil:name="keep_box">
+          <i class="ic ic-lock"></i>
+          <div>
+            <anvil-component type="Label" name="keep_title" prop:role='["strong"]'></anvil-component>
+            <anvil-component type="Label" name="keep_text"></anvil-component>
+            <div class="ui-row">
+              <anvil-component type="Button" name="save_button" prop:text="Download all photos" prop:role='["btn", "btn-primary", "ic-download"]'></anvil-component>
+              <label class="ui-field pn-keep-field"><span class="ui-sr">Keep them longer</span><anvil-component type="DropDown" name="keep_drop"></anvil-component></label>
+            </div>
+          </div>
+        </section>
         <section class="al-results">
-          <h2>Who lit the most candles</h2>
+          <h2 anvil:dom-node="results_head">Who lit the most candles</h2>
           <anvil-component type="RepeatingPanel" name="results_panel" prop:item_template="PhotoHunt.Items.ResultRow" prop:role='["result-list"]'></anvil-component>
           <p class="muted" anvil:name="no_players">Nobody played this hunt yet.</p>
         </section>

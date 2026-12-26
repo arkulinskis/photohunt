@@ -31,15 +31,18 @@
           <anvil-component type="RepeatingPanel" name="kids_panel" prop:item_template="PhotoHunt.Items.SavedLink" prop:role='["saved-list"]'></anvil-component>
         </div>
         <div class="jn-form" anvil:name="form_box">
-          <label class="ui-field"><span>Who's playing?</span>
+          <div class="ui-field" anvil:name="team_field"><span id="jn-team" anvil:dom-node="team_cap">Which animal is your team?</span>
+            <div role="group" aria-labelledby="jn-team"><anvil-component type="RepeatingPanel" name="teams_panel" prop:item_template="PhotoHunt.Items.TopperPick" prop:role='["topper-grid", "pn-team-grid"]'></anvil-component></div></div>
+          <label class="ui-field" anvil:name="name_field"><span>Who's playing?</span>
             <anvil-component type="TextBox" name="name_box" prop:placeholder="Your name, or a team like Zoe &amp; Sam"></anvil-component></label>
-          <div class="ui-field"><span id="jn-top">Pick your cake topper</span>
+          <div class="ui-field" anvil:name="topper_field"><span id="jn-top">Pick your cake topper</span>
             <div role="group" aria-labelledby="jn-top"><anvil-component type="RepeatingPanel" name="toppers_panel" prop:item_template="PhotoHunt.Items.TopperPick" prop:role='["topper-grid"]'></anvil-component></div></div>
-          <div class="ui-field"><span id="jn-col">Pick a colour</span>
+          <div class="ui-field" anvil:name="colour_field"><span id="jn-col">Pick a colour</span>
             <div role="group" aria-labelledby="jn-col"><anvil-component type="RepeatingPanel" name="colours_panel" prop:item_template="PhotoHunt.Items.SwatchPick" prop:role='["swatch-row"]'></anvil-component></div></div>
           <anvil-component type="Label" name="join_error" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
           <anvil-component type="Button" name="join_button" prop:text="Let's hunt!" prop:role='["btn", "btn-primary", "btn-lg", "btn-block", "ic-arrow"]'></anvil-component>
         </div>
+        <div class="pn-promise" anvil:name="promise_box"><i class="ic ic-lock"></i><p anvil:dom-node="promise"></p></div>
         <p class="fine muted"><a href="#join">Use a different code</a></p>
       </div>
     </div>

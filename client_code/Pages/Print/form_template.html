@@ -1,0 +1,23 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-print">
+      <div anvil:name="gone" class="ui-empty"><i class="ic ic-printer"></i><h2>Nothing to print here</h2><p>This hunt isn't yours, or it was deleted.</p><a class="ui-btn primary" href="#home">Back to Party HQ</a></div>
+      <div anvil:name="main">
+        <a class="hk-back" anvil:name="back_link" href="#home"><i class="ic ic-back"></i>Hunt kitchen</a>
+        <div class="pn-bar">
+          <div>
+            <anvil-component type="Label" name="title" prop:role='["page-title"]'></anvil-component>
+            <anvil-component type="Label" name="sub" prop:role='["page-sub"]'></anvil-component>
+          </div>
+          <div class="ui-row">
+            <anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "btn-primary", "btn-lg", "ic-printer"]'></anvil-component>
+            <a class="ui-btn lg" anvil:name="live_link" href="#home"><i class="ic ic-flag"></i>Open the live board</a>
+          </div>
+        </div>
+        <div role="group" aria-label="Which sheets"><anvil-component type="RepeatingPanel" name="groups_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+        <p class="fine muted">Tap a sheet to leave it out or bring it back. Everything fits A4 and US Letter paper, on white, also when your screen is dark.</p>
+        <div class="pn-paper" anvil:dom-node="paper"></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

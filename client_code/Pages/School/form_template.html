@@ -1,0 +1,34 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-school">
+      <div class="pn-head">
+        <h1>For classes and camps</h1>
+        <p>A photo hunt for supervised groups. The groups are animals, nobody types a name, and the pictures are deleted at the end of the day.</p>
+      </div>
+      <div class="pn-plan-grid">
+        <div class="pn-ask">
+          <div class="pn-q" role="group" aria-labelledby="sc1"><h2 id="sc1">What are you working on?</h2><anvil-component type="RepeatingPanel" name="subject_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+          <div class="pn-q" role="group" aria-labelledby="sc2"><h2 id="sc2">How old are the children?</h2><anvil-component type="RepeatingPanel" name="age_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+          <div class="pn-q pn-two">
+            <label class="ui-field"><span>Groups, each with one grown-up</span><anvil-component type="DropDown" name="groups_drop"></anvil-component></label>
+            <label class="ui-field"><span>Checking pictures</span><anvil-component type="DropDown" name="check_drop"></anvil-component></label>
+          </div>
+          <anvil-component type="Button" name="make_button" prop:text="Make this hunt" prop:role='["btn", "btn-primary", "btn-lg", "ic-flag"]'></anvil-component>
+          <anvil-component type="Label" name="animals" prop:role='["fine-print"]'></anvil-component>
+        </div>
+        <div class="pn-result">
+          <anvil-component type="Label" name="title" prop:role='["pn-result-title"]'></anvil-component>
+          <anvil-component type="RepeatingPanel" name="tasks_panel" prop:item_template="PhotoHunt.Items.PlanTask" prop:role='["pn-tasks"]'></anvil-component>
+        </div>
+      </div>
+      <section class="pn-sec pn-facts">
+        <div><h3>No accounts, no names</h3><p>Only the teacher signs in. Children scan a code and tap an animal: Team Fox, Team Owl. There is no box to type in.</p></div>
+        <div><h3>Things, not people</h3><p>Every task asks for a picture of a thing, and the tablets say so. You can check each picture before it counts.</p></div>
+        <div><h3>Gone at the end of the day</h3><p>Pictures can't be opened after midnight. The files are erased with the next visit to PhotoHunt. You can choose to keep them for one week.</p></div>
+        <div><h3>No race</h3><p>No clock, no ranking and no winner. Every group fills its own cake.</p></div>
+      </section>
+      <section class="pn-sec pn-check"><h2>Before you use it with a class</h2>
+        <p>Rules about apps and photos differ from school to school, and PhotoHunt has not been approved by any school board. Ask your school or camp whether it may be used, whether families must agree to pictures being taken, and which devices the groups may use. Our <button type="button" class="ui-link" data-lk-open="overview">Privacy &amp; Terms</button> say what is stored and where.</p></section>
+    </div>
+  </anvil-block>
+</anvil-form>

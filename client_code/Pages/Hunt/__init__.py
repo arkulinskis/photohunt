@@ -46,6 +46,7 @@ class Hunt(HuntTemplate):
         if not r.get("ok"):
             return
         self.h, self.mine = r["hunt"], r["mine"]
+        self._tools()
         h, ts = self.h, r["treasures"]
         self.cake.flavour, self.cake.total, self.cake.lit = h["flavour"], len(ts), 0
         self.title.text = h["title"]
@@ -55,6 +56,10 @@ class Hunt(HuntTemplate):
         bits.append(("%d minutes" % h["time_limit"]) if h["time_limit"] else "no time limit")
         bits.append("race" if h["win_style"] == "race" else "one cake for everyone")
         self.meta.text = " · ".join(bits)
+        for flag, word in (("calm", "calm"), ("school", "for a class or camp"), ("rain", "rain plan on")):
+            if h.get(flag):
+                bits.append(word)
+        self.meta.text = " · ".join(bits)
         label, role = STATUS.get(h["status"], STATUS["draft"])
         self.status.text, self.status.role = label, ["badge", role]
         self.code.text = "Code " + h["code"]
@@ -63,6 +68,7 @@ class Hunt(HuntTemplate):
         for link in (self.live_link, self.live2_link):
             state.set_attr(link, "href", router.href("live", h["id"]))
         state.set_attr(self.album_link, "href", router.href("album", h["id"]))
+        state.set_attr(self.print_link, "href", router.href("print", h["id"]))
         state.set_attr(self.example_album, "href", router.href("album", h["id"]))
         state.set_attr(self.example_play, "href", router.href("join", h["code"]))
         self.example_play.visible = h["code"] in ph.OPEN_DEMOS
@@ -77,6 +83,44 @@ class Hunt(HuntTemplate):
         self.empty.visible = not ts
         self.empty_text.text = EMPTY.get(k, EMPTY["photo"]) if self.mine else "This example has no treasures."
         self.ready_box.visible = self.mine and n > 0
+
+    # ---- party tools: relay, calm, invitation, rain
+    def _tools(self):
+        h, n = self.h, self.dom_nodes
+        teams = h.get("teams") or []
+        self.tools_box.visible = self.mine
+        self.teams_panel.items = teams
+        self.teams_sec.visible = bool(teams)
+        n["teams_line"].textContent = state.plural(len(teams), "team") if teams else "Older ones read, younger ones find"
+        n["calm_line"].textContent = "On: no clock, no ranking" if h.get("calm") else "No clock, no ranking, softer sounds"
+        n["calm_btn"].style.display = "none" if h.get("school") else ""
+        n["calm_btn"].classList.toggle("on", bool(h.get("calm")))
+        n["calm_btn"].setAttribute("aria-pressed", "true" if h.get("calm") else "false")
+        n["invite_line"].textContent = "Ready to send" if h.get("invited") else "With the first clue, on paper or as a link"
+        self.rain_tool.visible = bool(h.get("outdoor") or h.get("rain"))
+        n["rain_line"].textContent = "On: every task is an indoor one" if h.get("rain") else "One tap: outdoor tasks become indoor ones"
+
+    def teams_click(self, event):
+        from ...Dialogs.Teams import Teams
+        if alert(Teams(hunt=self.h), large=True, buttons=[], role="app-dialog"):
+            self._load()
+
+    def calm_click(self, event):
+        if state.call("set_calm", self.h["id"], not self.h.get("calm")):
+            self._load()
+
+    def invite_click(self, event):
+        from ...Dialogs.InviteEdit import InviteEdit
+        r = state.call("get_my_invite", self.h["id"])
+        if r:
+            alert(InviteEdit(hunt=self.h, invite=r["invite"], saved=r["saved"]), large=True, buttons=[], role="app-dialog")
+            self._load()
+
+    def rain_click(self, event):
+        r = state.call("rain_plan", self.h["id"], not self.h.get("rain"))
+        if r:
+            state.toast("%s swapped" % state.plural(r["swapped"], "task"), "ok")
+            self._load()
 
     # ---- hunt tools
     @handle("share_button", "click")

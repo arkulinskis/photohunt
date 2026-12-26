@@ -13,7 +13,7 @@ class Find(FindTemplate):
     For tasks: hear it, run the timer, then "I did it!" or a photo. A grown-up can say yes on the spot after a little
     sum only grown-ups solve quickly. Closes with the newest play state (or None if nothing changed)."""
 
-    def __init__(self, treasure, hunt, token, total, **properties):
+    def __init__(self, treasure, hunt, token, total, relay=None, **properties):
         super().__init__(**properties)
         self.t, self.h, self.token = treasure, hunt, token
         self.result_state = None
@@ -25,6 +25,14 @@ class Find(FindTemplate):
         self._gate_answer = 0
         self._gate_then = ""
         self._hidden = False
+        self.relay_box.visible = bool(relay)
+        if relay:
+            for who, badge, label, verb in (("read", self.read_badge, self.read_text, "reads"), ("find", self.find_badge, self.find_text, "finds")):
+                m = next(x for x in relay["members"] if x["badge"] == relay[who])
+                badge.topper, badge.colour = m["badge"], window.PH.badgeColour(m["band"])
+                label.text = "%s %s" % (m["badge"].capitalize(), verb)
+        if hunt.get("school"):
+            self.camera.hint = "Things only. No people in the picture."
         task = treasure["kind"] == "task"
         mystery = (not task) and not (treasure.get("photo_key") or treasure.get("art"))
         self.mystery = mystery
@@ -52,7 +60,9 @@ class Find(FindTemplate):
         if little and not task and not clue_text:
             nm = treasure["name"]
             self.voice.text = ("Find the %s!" % nm.lower()) if len(nm.split()) <= 2 else ("Find %s!" % nm)
-        if mystery or little or (task and (treasure.get("voice_key") or treasure.get("lib_voice"))):
+        if relay and relay.get("reader_can"):
+            pass   # an older child reads this one aloud; the button still plays it
+        elif mystery or little or (task and (treasure.get("voice_key") or treasure.get("lib_voice"))):
             window.setTimeout(lambda: self.voice.play(True), 350)
 
     # ---- which parts show

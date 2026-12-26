@@ -4,7 +4,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import PlayTemplate
-from ... import ph, router, state
+from ... import kidview, ph, router, state
 
 
 def _ordinal(n):
@@ -30,6 +30,10 @@ class Play(PlayTemplate):
         self._celebrated = False
         self._blowing = False   # the kid pressed Blow out the candles (the refresh keeps that screen)
         self._tiles_sig = ""
+        self._one = ""          # calm: the treasure on the screen
+        self._seen_bonus: set = set()
+        self.quiet_box.visible = False
+        self.my_calm = bool(ph.calm_here())   # this tablet's own switch, for one child in a lively party
         self._bingos = -1   # photo bingo: lines already celebrated (-1 = not drawn yet)
         self.tiles_panel.add_event_handler("x-open", self._open)
         self._level = anvil.js.report_exceptions(self._on_level)
@@ -66,6 +70,7 @@ class Play(PlayTemplate):
             window.clearInterval(self._tick)
             self._poll = self._tick = 0
         window.PH.blowStop()
+        window.PH.setCalm(False)
 
     def _refresh(self):
         if self._busy or not self._shown:
@@ -96,11 +101,21 @@ class Play(PlayTemplate):
         self.st = r
         p, h = r["player"], r["hunt"]
         phase = r["phase"]
+        self.calm = bool(h.get("calm") or self.my_calm)
+        quiet = bool(h.get("quiet") or self.calm)
+        window.PH.setCalm(self.calm)
+        self.root.classes.update({"pn-calm": self.calm})
+        self.calm_button.visible = phase != "done" and not h.get("calm")
+        self.calm_button.role = ["btn", "btn-sm", "ic-leaf", "pn-calm-btn"] + (["on"] if self.my_calm else [])
+        state.set_control_attr(self.calm_button, "aria-pressed", "true" if self.my_calm else "false")
+        self._relay(r.get("relay") if phase == "hunt" else None)
+        if phase != "hunt":
+            self.quiet_box.visible = False
         self.me_topper.topper, self.me_topper.colour = p["topper"], p["colour"]
         self.me_name.text = p["name"]
         self.count.text = "%d of %d" % (r["found"], r["total"])
         left = r.get("seconds_left")
-        if left is not None and phase == "hunt":
+        if left is not None and phase == "hunt" and not self.calm:
             self._left = left
             self.clock.text = ph.clock(left)
             self.clock.visible = True
@@ -122,28 +137,21 @@ class Play(PlayTemplate):
         self.stickers_box.visible = phase == "done"
         self.award_box.visible = phase == "done" and any(t.get("me") and t.get("award") for t in r["team"])
         self.after_box.visible = phase == "done"
-        team = [dict(t, _show_rank=(phase == "done" and not together), _total=r["total"] if not together else 0,
-                     _show_found=phase != "lobby") for t in r["team"]]
+        team = [dict(t, _show_rank=(phase == "done" and not together and not quiet), _total=r["total"] if not (together or quiet) else 0,
+                     _show_found=phase != "lobby" and not quiet) for t in r["team"]]
         self.team_panel.items = team
-        self.team_box.visible = len(team) > 1 or phase == "lobby"
+        self.team_box.visible = (len(team) > 1 or phase == "lobby") and not (quiet and phase == "hunt")
+        self.headline.text, self.subline.text = kidview.words(phase, dict(h, calm=self.calm), r["total"], (r.get("bingo") or {}).get("count", 0))
         if phase == "lobby":
-            self.headline.text = h["title"]
-            self.subline.text = "Waiting for the grown-up to press Start..."
             self.team_title.text = "Who's here"
         elif phase == "ready":
-            self.headline.text = h["title"]
-            self.subline.text = "Find all %d %s! When you press Go, your clock starts." % (
-                r["total"], "treasures" if h["kind"] != "task" else "tasks") if h["time_limit"] else "Find all %d! Press Go when you're ready." % r["total"]
             self.team_title.text = "Also playing"
+        elif phase == "pause":
+            self.team_title.text = "Also resting"
         elif phase == "hunt" and r.get("bingo"):
-            n = r["bingo"]["count"]
-            self.headline.text = "Photo bingo!" if not n else ("BINGO!" if n == 1 else "%d BINGOs!" % n)
-            self.subline.text = "Find a whole row for a BINGO. Find them all to light every candle!"
             self.team_title.text = "Team" if together else "Also playing"
             self._tiles(r)
         elif phase == "hunt":
-            self.headline.text = "Find them all!" if h["kind"] != "task" else "Do them all!"
-            self.subline.text = ("Every find lights a candle on the cake. %s" % ("Team cake: everyone's finds count!" if together else "")).strip()
             self.team_title.text = "Team" if together else "The race"
             self._tiles(r)
         else:
@@ -159,7 +167,20 @@ class Play(PlayTemplate):
             self.phase = phase
 
     def _tiles(self, r):
-        sig = "|".join("%s:%s:%s" % (t["id"], t["state"], t.get("by") or "") for t in r["treasures"])
+        bonus = {t["id"] for t in r["treasures"] if t.get("bonus")}
+        if bonus - self._seen_bonus and self.phase == "hunt":
+            state.toast("Surprise! There is a new task for everybody.", "ok")
+            ph.sfx("tada")
+        self._seen_bonus = bonus
+        rows = r["treasures"]
+        self.calm_row.visible = self.calm
+        one = None
+        if self.calm and not r.get("bingo"):   # one clear thing at a time
+            todo = [t for t in rows if t["state"] in ("todo", "rejected")]
+            one = next((t for t in todo if t["id"] == self._one), todo[0] if todo else None)
+            self._one = one["id"] if one else ""
+        self.other_button.visible = one is not None and len([t for t in rows if t["state"] in ("todo", "rejected")]) > 1
+        sig = "|".join("%s:%s:%s:%s:%s" % (t["id"], t["state"], t.get("by") or "", t["name"], t.get("clue") or "") for t in rows) + self._one + str(self.calm)
         if sig != self._tiles_sig:
             key = state.focus_key()
             self._tiles_sig = sig
@@ -171,10 +192,55 @@ class Play(PlayTemplate):
                 if 0 <= self._bingos < b["count"]:
                     window.PH.banner("BINGO!")
                 self._bingos = b["count"]
+            elif one is not None:
+                self.tiles_panel.role = ["play-grid", "pn-one-grid"]
+                self.tiles_panel.items = [dict(one, _one=True)]
             else:
+                self.tiles_panel.role = ["play-grid"]
                 self.tiles_panel.items = r["treasures"]
             if key:
                 state.refocus(self.tiles_panel, key)
+
+    def _relay(self, relay):
+        """Whose turn it is, as two pictures and as a spoken sentence."""
+        self.relay = relay
+        self.relay_box.visible = bool(relay)
+        if not relay:
+            return
+        said = []
+        for who, badge, label, verb in (("read", self.read_badge, self.read_text, "reads the clue"), ("find", self.find_badge, self.find_text, "finds it")):
+            m = next(x for x in relay["members"] if x["badge"] == relay[who])
+            badge.topper, badge.colour = m["badge"], window.PH.badgeColour(m["band"])
+            label.text = "%s %s" % (m["badge"].capitalize(), verb)
+            said.append(label.text + ".")
+            if who == "read":
+                relay["reader_can"] = m["band"] != "little"
+        self.relay_voice.text = " ".join(said)
+
+    @handle("calm_button", "click")
+    def calm_button_click(self, **event_args):
+        self.my_calm = not self.my_calm
+        ph.set_calm_here(self.my_calm)
+        self._tiles_sig = ""
+        self._draw(self.st)
+
+    @handle("other_button", "click")
+    def other_button_click(self, **event_args):
+        todo = [t["id"] for t in self.st["treasures"] if t["state"] in ("todo", "rejected")]
+        if todo:
+            self._one = todo[(todo.index(self._one) + 1) % len(todo)] if self._one in todo else todo[0]
+            self._tiles(self.st)
+
+    @handle("quiet_button", "click")
+    def quiet_button_click(self, **event_args):
+        ph.stop_sound()
+        self.quiet_box.visible = True
+        state.focus(self.quiet_done)
+
+    @handle("quiet_done", "click")
+    def quiet_done_click(self, **event_args):
+        self.quiet_box.visible = False
+        state.focus(self.quiet_button)
 
     def _start_show(self, h):
         """3, 2, 1, Go! then the welcome message."""
@@ -197,7 +263,10 @@ class Play(PlayTemplate):
             self.headline.text = "You lit every candle!"
         else:
             self.headline.text = "Time's up! You lit %s!" % state.plural(r["found"], "candle")
-        rank = me.get("rank")
+        quiet = bool(r["hunt"].get("quiet") or self.calm)
+        if quiet and not together:
+            self.headline.text = "You lit every candle!" if full else "You lit %s!" % state.plural(r["found"], "candle")
+        rank = None if quiet else me.get("rank")
         if not together and rank and len(r["team"]) > 1:
             self.subline.text = "You came %s out of %d. Now blow out the candles!" % (_ordinal(rank), len(r["team"]))
         else:
@@ -206,7 +275,7 @@ class Play(PlayTemplate):
             self.subline.text = self._hooray()
         elif self._blowing:
             self.subline.text = "Blow on the tablet, hard!"
-        self.team_title.text = "Results"
+        self.team_title.text = "Results" if not quiet else "Everybody who played"
         self.award.award = me.get("award")
         self.stickers_panel.items = [{"id": s, "size": 72} for s in (p.get("stickers") or [])]
         if not self.cake.blown and not self._blowing:
@@ -227,7 +296,7 @@ class Play(PlayTemplate):
         from ...Dialogs.Find import Find
         self._busy = True
         try:
-            r = alert(Find(treasure=treasure, hunt=self.st["hunt"], token=self.token, total=self.st["total"]),
+            r = alert(Find(treasure=treasure, hunt=self.st["hunt"], token=self.token, total=self.st["total"], relay=self.relay),
                       large=True, buttons=[], role="app-dialog")
         finally:
             self._busy = False

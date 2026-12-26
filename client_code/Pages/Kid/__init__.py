@@ -48,6 +48,9 @@ class Kid(KidTemplate):
         if not r.get("ok"):
             self.error.text, self.error.visible = r.get("error") or "That didn't work.", True
             return
+        if r.get("team_code"):   # teams are animals here: pick yours
+            router.go("join", r["team_code"])
+            return
         router.go("play", r["token"])
 
     @handle("go_button", "click")

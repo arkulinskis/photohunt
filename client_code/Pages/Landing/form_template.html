@@ -1,31 +1,37 @@
 <anvil-form layout="PhotoHunt.Layouts.Shell">
   <anvil-block slot="content">
     <div class="page-landing">
-      <section class="lp-hero">
-        <div class="ui-wrap">
-          <div class="lp-copy">
-            <h1>A photo treasure hunt, <em>baked in five minutes</em></h1>
-            <p class="lp-lead">Snap a few things around the house. Kids scan a QR code on a tablet and race to find and photograph the same things. Every find lights a candle on the birthday cake.</p>
-            <div class="lp-cta" anvil:name="guest_cta">
-              <a class="ui-btn primary lg" href="#auth/signup">Make a hunt, it's free <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#join/CAKE42"><i class="ic ic-play"></i>Try the demo hunt</a>
-            </div>
-            <div class="lp-cta" anvil:name="member_cta">
-              <a class="ui-btn primary lg" href="#home">Open Party HQ <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#join/CAKE42"><i class="ic ic-play"></i>Try the demo hunt</a>
-            </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>Any phone or tablet</span>
-              <span><i class="ic ic-check"></i>Nothing to install</span>
-              <span><i class="ic ic-check"></i>Kids need no account</span>
-            </div>
+      <section class="pn-hero">
+        <div class="pn-hero-copy">
+          <h1>A photo treasure hunt, <em>baked in five minutes</em></h1>
+          <p class="lp-lead">Snap a few things around the house. Children scan a code, find the same things and photograph them. Every find lights a candle.</p>
+          <div class="lp-cta" anvil:name="guest_cta">
+            <a class="ui-btn primary lg" href="#plan">Plan a party <i class="ic ic-arrow"></i></a>
+            <a class="ui-btn lg" href="#join/CAKE42"><i class="ic ic-play"></i>Try the demo hunt</a>
           </div>
-          <div class="lp-party" aria-hidden="true">
-            <div class="lp-cake"><anvil-component type="PhotoHunt.Components.Cake" name="hero_cake" prop:flavour="strawberry" prop:total="4" prop:lit="4" prop:label="Birthday cake"></anvil-component></div>
-            <figure class="lp-pola p1"><img src="_/theme/demo-teapot.svg" alt="" width="160" height="160"><figcaption>Teapot <b>Found!</b></figcaption></figure>
-            <figure class="lp-pola p2"><img src="_/theme/demo-duck.svg" alt="" width="160" height="160"><figcaption>Duck <b>Found!</b></figcaption></figure>
-            <figure class="lp-pola p3"><img src="_/theme/demo-ball.svg" alt="" width="160" height="160"><figcaption>Ball <b>Found!</b></figcaption></figure>
-            <figure class="lp-pola p4"><img src="_/theme/demo-sock.svg" alt="" width="160" height="160"><figcaption>Sock <b>Found!</b></figcaption></figure>
+          <div class="lp-cta" anvil:name="member_cta">
+            <a class="ui-btn primary lg" href="#home">Open Party HQ <i class="ic ic-arrow"></i></a>
+            <a class="ui-btn lg" href="#plan"><i class="ic ic-wand"></i>Plan a party</a>
+          </div>
+          <p class="pn-vow"><i class="ic ic-lock"></i><span><b>Children's photos are deleted after 7 days</b> unless you save them. No accounts for children, nothing to install.</span></p>
+        </div>
+        <div class="pn-room">
+          <div class="pn-room-stage" anvil:dom-node="room">
+            <div class="nd-still pn-room-still"><anvil-component type="PhotoHunt.Components.Cake" name="hero_cake" prop:flavour="strawberry" prop:total="5" prop:lit="0" prop:label="Birthday cake with five candles"></anvil-component></div>
+          </div>
+          <div class="pn-room-bar">
+            <p class="pn-room-say" anvil:dom-node="say" role="status">Five things are hiding at this party. Tap the first one you see!</p>
+            <div class="pn-room-btns" role="group" aria-label="Find the five things" anvil:name="finds_row">
+              <button type="button" data-key="teddy" anvil:on-dom:click="self.find_click"><i class="ic ic-check"></i>Teddy</button>
+              <button type="button" data-key="sock" anvil:on-dom:click="self.find_click"><i class="ic ic-check"></i>Sock</button>
+              <button type="button" data-key="teapot" anvil:on-dom:click="self.find_click"><i class="ic ic-check"></i>Teapot</button>
+              <button type="button" data-key="ball" anvil:on-dom:click="self.find_click"><i class="ic ic-check"></i>Ball</button>
+              <button type="button" data-key="duck" anvil:on-dom:click="self.find_click"><i class="ic ic-check"></i>Duck</button>
+            </div>
+            <div class="pn-room-btns" anvil:name="blow_row">
+              <anvil-component type="Button" name="blow_button" prop:text="Blow out the candles" prop:role='["btn", "btn-primary", "btn-lg", "ic-wand"]'></anvil-component>
+              <anvil-component type="Button" name="again_button" prop:text="Hide them again" prop:role='["btn", "btn-lg", "ic-refresh"]'></anvil-component>
+            </div>
           </div>
         </div>
       </section>
@@ -37,76 +43,105 @@
         </div>
       </section>
 
-      <section class="lp-section" id="how">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>How a hunt goes</h2><p>The grown-up part takes five minutes. The kid part takes the rest of the afternoon.</p></div>
-          <ol class="lp-steps">
-            <li class="lp-step"><h3>Snap the treasures</h3><p>Walk around the house and photograph 5 to 10 things: the teapot, a teddy, a stripy sock. Add a spoken clue if you like.</p></li>
-            <li class="lp-step"><h3>Show the QR code</h3><p>Kids scan it with the tablet camera, type their name and pick a cake topper. A team can share one tablet.</p></li>
-            <li class="lp-step"><h3>Hunt and snap</h3><p>They run off, find each thing and photograph it. Magic match compares the photos; close calls go to you.</p></li>
-            <li class="lp-step"><h3>Blow out the candles</h3><p>A full cake, or the clock runs out: kids blow on the tablet to put the candles out, then win their stickers.</p></li>
+      <section class="pn-band" id="how">
+        <div class="pn-in">
+          <h2>How a hunt goes</h2>
+          <ol class="pn-steps">
+            <li><h3>Snap the treasures</h3><p>Walk around the house and photograph 5 to 10 things: the teapot, a teddy, a stripy sock. Add a spoken clue if you like.</p></li>
+            <li><h3>Show the QR code</h3><p>Children scan it with a phone or tablet and pick a cake topper. A team can share one.</p></li>
+            <li><h3>Hunt and snap</h3><p>They run off, find each thing and photograph it. Magic match compares the pictures, and close calls go to you.</p></li>
+            <li><h3>Blow out the candles</h3><p>A full cake, or time for the real one: they blow on the tablet to put the candles out, and everybody wins an award.</p></li>
           </ol>
         </div>
       </section>
 
-      <section class="lp-section lp-kinds-sec">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Four ways to play</h2></div>
-          <div class="lp-kinds">
-            <div class="lp-kind">
-              <img src="_/theme/demo-teddy.svg" alt="" width="200" height="200">
-              <div><h3>Photo hunt</h3><p>Kids see your photo of each treasure and hunt for the real thing. Best for 4 and up, and for party guests who don't know the house.</p></div>
-            </div>
-            <div class="lp-kind">
-              <img src="_/theme/demo-clock.svg" alt="" width="200" height="200">
-              <div><h3>Voice hunt</h3><p>Record a riddle in your own voice: "I have hands but no fingers." Kids listen, work it out and snap the answer. The photo stays secret until they find it.</p></div>
-            </div>
-            <div class="lp-kind">
-              <img src="_/theme/demo-ball.svg" alt="" width="200" height="200">
-              <div><h3>Task party</h3><p>Record tasks ("hop like a frog to the door!") or pick from <a href="#tasks">100 ready-made party tasks</a>. Each one comes with a friendly recorded voice. Some have a timer, some want a silly photo.</p></div>
-            </div>
-            <div class="lp-kind">
-              <img src="_/theme/demo-duck.svg" alt="" width="200" height="200">
-              <div><h3>Photo bingo</h3><p>For little ones: 4, 6 or 9 big pictures on a bingo card. Tap a picture, hear its name, find it and snap it. A whole row is a BINGO! <a href="#join/BINGO9">Try it with code BINGO9</a>.</p></div>
-            </div>
+      <section class="pn-band pn-mint">
+        <div class="pn-in pn-duo">
+          <div>
+            <h2>No time to plan? Ten minutes is enough</h2>
+            <p>Say how old the children are, how many come, where you play and how lively it should be. You get tasks that fit, fair teams, a run-sheet for the whole afternoon and pages to print.</p>
+            <a class="ui-btn primary lg" href="#plan">Plan yours now <i class="ic ic-arrow"></i></a>
+          </div>
+          <ol class="pn-clocklist" aria-label="Part of a run-sheet">
+            <li><b>14:00</b><span>Children arrive</span></li>
+            <li><b>14:20</b><span>Teams and the QR code</span></li>
+            <li><b>14:30</b><span>The hunt</span></li>
+            <li><b>14:50</b><span>Candles on the tablets</span></li>
+            <li><b>15:00</b><span>Cake and presents</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="pn-band">
+        <div class="pn-in">
+          <h2>Theme parties with a story</h2>
+          <p class="pn-sub">Clue cards, a map, a picture in eight pieces, badges and a diploma. Print, hide, done.</p>
+          <div class="pn-trio">
+            <a href="#themes/pirates"><img src="_/theme/theme-pirates.svg" alt="" loading="lazy" width="640" height="320"><b>The Flag of the Merry Gull</b><span>Pirates</span></a>
+            <a href="#themes/dinosaurs"><img src="_/theme/theme-dinosaurs.svg" alt="" loading="lazy" width="640" height="320"><b>The Egg That Rolled Away</b><span>Dinosaurs</span></a>
+            <a href="#themes/detectives"><img src="_/theme/theme-detectives.svg" alt="" loading="lazy" width="640" height="320"><b>The Case of the Missing Crown</b><span>Detectives</span></a>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Everything a party needs</h2></div>
-          <div class="lp-feats">
-            <div class="lp-feature"><i class="ic ic-wand"></i><h3>Magic match</h3><p>The app compares each snap with your photo. Easy, just right or tricky, to suit the age.</p></div>
-            <div class="lp-feature"><i class="ic ic-users"></i><h3>Grown-up check</h3><p>Close calls ask you. Say yes from your phone, or on the kid's tablet after a quick grown-ups-only sum.</p></div>
-            <div class="lp-feature"><i class="ic ic-flag"></i><h3>Live board</h3><p>Start the clock, add five minutes, watch every kid's candles light up as they find things.</p></div>
-            <div class="lp-feature"><i class="ic ic-timer"></i><h3>Race or together</h3><p>Everyone fills their own cake, or the whole party fills one cake as a team. With or without a timer.</p></div>
-            <div class="lp-feature"><i class="ic ic-image"></i><h3>Party album</h3><p>Your photo next to every kid's snap of the same thing, plus printable certificates for each hunter.</p></div>
-            <div class="lp-feature"><i class="ic ic-star"></i><h3>Kids' corner and stickers</h3><p>Each of your kids gets their own corner on the tablet: join with one tap, keep a sticker book.</p></div>
+      <section class="pn-band pn-blue">
+        <div class="pn-in">
+          <h2>Made for the party you really have</h2>
+          <div class="pn-list">
+            <div><i class="ic ic-users"></i><h3>Mixed ages play together</h3><p>In a team relay the older ones read the clue and the younger ones find the thing. Pictures and a voice say whose turn it is.</p></div>
+            <div><i class="ic ic-rain"></i><h3>It starts to rain</h3><p>One tap turns every outdoor task into an indoor one, in the middle of the hunt. Finds and candles stay.</p></div>
+            <div><i class="ic ic-timer"></i><h3>You set the pace</h3><p>Pause for a scraped knee, add five minutes, send a surprise task, or end the hunt exactly when the cake is ready.</p></div>
+            <div><i class="ic ic-leaf"></i><h3>A calm version</h3><p>No clock, no ranking, soft sounds, one clear thing at a time, and a quiet place on every tablet. For a whole party or for one child.</p></div>
+            <div><i class="ic ic-mail"></i><h3>An invitation with a clue</h3><p>Send the first riddle with the time and place, on paper or as a link that closes after the party.</p></div>
+            <div><i class="ic ic-flag"></i><h3>Classes and camps</h3><p>Animal groups instead of names, and pictures gone the same day. <a href="#school">See the class version</a></p></div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
-          <div class="lp-faq">
-            <details><summary>Is it free?</summary><p>Yes. Making hunts, playing them, the album and the 100 tasks are all free.</p></details>
-            <details><summary>Do kids need an account?</summary><p>No. Only the grown-up who makes the hunt has an account. Kids scan the code and type a first name or a team name. Your own kids can have a Kids' corner on the tablet, still without an account.</p></details>
-            <details><summary>How does it know it's the same thing?</summary><p>The app makes a small colour-and-shape fingerprint of your photo and of the kid's snap and compares them. It's forgiving about light and angle. When it isn't sure, it asks a grown-up, so nobody is stuck.</p></details>
-            <details><summary>Who can see the photos?</summary><p>Only you, the grown-up who made the hunt, and each kid sees their own snaps. Delete all the kids' photos of a hunt with one button in the album. Tip for kids: snap the thing, not the people.</p></details>
-            <details><summary>What if the camera won't start?</summary><p>Every camera screen also has "Choose a photo", which works with the tablet's own camera app. On a hunt in "every photo counts" mode, any picture lights a candle.</p></details>
-            <details><summary>Can several kids share one tablet?</summary><p>Yes: join as a team ("Zoe &amp; Sam"). In a race each tablet is one team; in "together" mode all finds go on one cake.</p></details>
+      <section class="pn-band">
+        <div class="pn-in">
+          <h2>Five ways to play</h2>
+          <div class="pn-kinds">
+            <div><img src="_/theme/demo-teddy.svg" alt="" loading="lazy" width="200" height="200"><h3>Photo hunt</h3><p>They see your picture and look for the real thing. Good for guests who don't know the house.</p></div>
+            <div><img src="_/theme/demo-clock.svg" alt="" loading="lazy" width="200" height="200"><h3>Voice hunt</h3><p>Record a riddle: "I have hands but no fingers." The photo stays secret until they find it.</p></div>
+            <div><img src="_/theme/demo-ball.svg" alt="" loading="lazy" width="200" height="200"><h3>Task party</h3><p>Hop like a frog, build a tower. Pick from <a href="#tasks">100 tasks</a> with a friendly voice, or record your own.</p></div>
+            <div><img src="_/theme/demo-banana.svg" alt="" loading="lazy" width="200" height="200"><h3>Party mix</h3><p>Things to find and tasks to do, in one hunt.</p></div>
+            <div><img src="_/theme/demo-duck.svg" alt="" loading="lazy" width="200" height="200"><h3>Photo bingo</h3><p>4, 6 or 9 big pictures for little ones. A whole row is a BINGO! <a href="#join/BINGO9">Try BINGO9</a></p></div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-band">
-            <div><h2>The party's on Saturday?</h2><p>Bake your hunt tonight. It takes five minutes and a walk around the house.</p></div>
-            <a class="ui-btn lg" href="#auth/signup" anvil:name="band_link">Make a hunt</a>
+      <section class="pn-band pn-photos" id="photos">
+        <div class="pn-in pn-duo">
+          <div><h2>What happens to the photos</h2><p>They are pictures from children in somebody's home, so they don't stay on the internet.</p></div>
+          <ul class="pn-vows">
+            <li><b>Seven days, then nobody can open them.</b> The file itself is erased with the next visit to PhotoHunt. You can download everything first, or choose a later date yourself.</li>
+            <li><b>Only the grown-up of the hunt sees them all.</b> A child sees their own. There is no public page and no guest list.</li>
+            <li><b>No face recognition, no outside picture service.</b> The comparing uses a small fingerprint of colours and shapes.</li>
+            <li><b>Things, not people.</b> The tablets remind children of it every time.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="pn-band">
+        <div class="pn-in pn-narrow">
+          <h2>Questions</h2>
+          <div class="pn-faq">
+            <details><summary>Is it free?</summary><p anvil:dom-node="free_text">Yes. Making hunts, the planner, relay, rain plan, calm version, class hunts, the album, the photo book and the 100 tasks are all free.</p></details>
+            <details><summary>Do kids need an account?</summary><p>No. Only the grown-up who makes the hunt has one. Children scan the code and type a first name or a team name, or just tap an animal in a relay. Your own children can have a Kids' corner on the tablet, still without an account.</p></details>
+            <details><summary>How does it know it's the same thing?</summary><p>The app compares a small fingerprint of colours and shapes. It's forgiving about light and angle. When it isn't sure, it asks a grown-up, so nobody is stuck.</p></details>
+            <details><summary>I have photos from an earlier party. Are they gone?</summary><p>No. Photos from before this rule stay for 30 days after you next open Party HQ. You see the date there, and you can download them or pick a later one.</p></details>
+            <details><summary>What if the camera won't start?</summary><p>Every camera screen also has "Choose a photo", which works with the tablet's own camera app.</p></details>
+            <details><summary>Can several kids share one tablet?</summary><p>Yes. Join as a team ("Zoe &amp; Sam"), or use the team relay: it says whose turn it is.</p></details>
           </div>
+        </div>
+      </section>
+
+      <section class="pn-band pn-last">
+        <div class="pn-in">
+          <h2>The party's on Saturday?</h2>
+          <p>Bake your hunt tonight. It takes five minutes and a walk around the house.</p>
+          <a class="ui-btn primary lg" href="#auth/signup" anvil:name="band_link">Make a hunt</a>
         </div>
       </section>
 

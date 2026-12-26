@@ -103,7 +103,8 @@ def hunt_dict(h, counts=True):
          "intro_seconds": h["intro_seconds"] or 0, "message": h["message"] or "", "created": C.iso(h["created"]),
          "demo": bool(h["is_demo"]), "calm": bool(h["calm"]), "school": bool(h["school"]), "theme": h["theme"] or "",
          "place": h["place"] or "home", "rain": bool(h["rain"]), "paused": h["paused_at"] is not None,
-         "teams": teams_public(h), "invited": bool(h["invite_key"])}
+         "teams": teams_public(h), "invited": bool(h["invite_key"]),
+         "keeps": h["keep_until"] is not None and h["keep_until"] > C.now()}
     if counts:
         ts = treasures(h)
         fs = finds(h)

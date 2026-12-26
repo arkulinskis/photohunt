@@ -499,7 +499,7 @@ def album(hunt_id):
         if f["treasure"] is None or f["player"] is None:
             continue
         by_t.setdefault(f["treasure"].get_id(), []).append(
-            {"id": f.get_id(), "player": f["player"]["name"], "topper": f["player"]["topper"], "colour": f["player"]["colour"],
+            {"id": f.get_id(), "pid": f["player"].get_id(), "player": f["player"]["name"], "topper": f["player"]["topper"], "colour": f["player"]["colour"],
              "photo_key": Media.link(f["photo_key"]), "art": Game.demo_art_url(f["demo_art"]), "status": f["status"], "score": f["score"]})
     ts = []
     for t in Game.treasures(h):

@@ -176,6 +176,27 @@ def forget_kid(token):
     _save("kids", [k for k in kid_corners() if k.get("token") != token])
 
 
+def load_plan():
+    """The plan a visitor made before signing up ({} = none)."""
+    return _load("plan", {})
+
+
+def save_plan(plan):
+    _save("plan", plan or {})
+
+
+def load_book(hunt_id):
+    """The words of a hunt's photo book, kept in this browser only."""
+    return _load("book", {}).get(str(hunt_id), {})
+
+
+def save_book(hunt_id, words):
+    b = _load("book", {})
+    b.pop(str(hunt_id), None)
+    b[str(hunt_id)] = words
+    _save("book", dict(list(b.items())[-12:]))
+
+
 # ---------------------------------------------------------------- engines
 def PH():
     return window.PH
@@ -223,6 +244,15 @@ def say_clue(key=None, text=None, on_end=None, lib=None):
         window.PH.say(text, cb)
     elif on_end:
         on_end(False)
+
+
+def calm_here():
+    """This tablet's own calm switch on the play screen."""
+    return window.localStorage.getItem("photohunt.calm") == "1"
+
+
+def set_calm_here(value):
+    window.localStorage.setItem("photohunt.calm", "1" if value else "0")
 
 
 def muted():

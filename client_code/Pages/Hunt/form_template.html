@@ -17,6 +17,7 @@
           <div class="hk-actions" anvil:name="actions">
             <anvil-component type="Button" name="share_button" prop:text="Share" prop:role='["btn", "btn-primary", "ic-qr"]'></anvil-component>
             <a class="ui-btn" anvil:name="live_link" href="#home"><i class="ic ic-flag"></i>Live board</a>
+            <a class="ui-btn" anvil:name="print_link" href="#home"><i class="ic ic-printer"></i>Print</a>
             <a class="ui-btn" anvil:name="album_link" href="#home"><i class="ic ic-image"></i>Album</a>
             <anvil-component type="Button" name="settings_button" prop:text="Settings" prop:role='["btn", "ic-sliders"]'></anvil-component>
             <anvil-component type="Button" name="copy_button" prop:text="Copy" prop:role='["btn", "btn-icon", "ic-copy"]' prop:tooltip="Copy this hunt for another party"></anvil-component>
@@ -32,7 +33,18 @@
           </div>
         </div>
 
-        <section class="hk-welcome ui-card" anvil:name="welcome_box">
+        <section class="pn-tools" anvil:name="tools_box" aria-label="Party tools">
+          <button type="button" class="pn-tool" anvil:on-dom:click="self.teams_click"><i class="ic ic-users"></i><span><b>Team relay</b><span anvil:dom-node="teams_line"></span></span></button>
+          <button type="button" class="pn-tool" anvil:on-dom:click="self.calm_click" anvil:dom-node="calm_btn"><i class="ic ic-leaf"></i><span><b>Calm version</b><span anvil:dom-node="calm_line"></span></span></button>
+          <button type="button" class="pn-tool" anvil:on-dom:click="self.invite_click"><i class="ic ic-mail"></i><span><b>Invitation</b><span anvil:dom-node="invite_line"></span></span></button>
+          <button type="button" class="pn-tool" anvil:name="rain_tool" anvil:on-dom:click="self.rain_click"><i class="ic ic-rain"></i><span><b>Rain plan</b><span anvil:dom-node="rain_line"></span></span></button>
+        </section>
+        <section class="pn-sec pn-teams-sec" anvil:name="teams_sec">
+          <h2>Teams</h2>
+          <anvil-component type="RepeatingPanel" name="teams_panel" prop:item_template="PhotoHunt.Items.TeamCard" prop:role='["pn-teams"]'></anvil-component>
+        </section>
+
+        <section class="hk-welcome" anvil:name="welcome_box">
           <div>
             <h2>Welcome message</h2>
             <p class="muted">Kids hear it when the hunt starts. Try: "Happy birthday, Mia! Find all the treasures to light your candles!"</p>

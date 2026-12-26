@@ -27,12 +27,18 @@ PAGES = {
     "join": (None, "Join a hunt"),
     "play": (None, "Hunt time"),
     "kid": (None, "Kids' corner"),
+    "plan": (None, "A party in ten minutes"),
+    "print": ("user", "Print a party"),
+    "book": ("user", "Photo book"),
+    "themes": (None, "Theme parties"),
+    "school": (None, "Classes and camps"),
+    "invite": (None, "You are invited"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("home", "Hunts", "cake"), ("family", "Kids", "users"), ("tasks", "Tasks", "list")]
+NAV = [("home", "Hunts", "cake"), ("plan", "Plan", "wand"), ("family", "Kids", "users"), ("tasks", "Tasks", "list")]
 KID_PAGES = ("play", "kid")
-BARE_PAGES = KID_PAGES + ("show",)   # no header, footer or tab bar: the kids' screens and the party show
+BARE_PAGES = KID_PAGES + ("show", "invite")   # no header, footer or tab bar: the kids' screens and the party show
 APP_NAME = "PhotoHunt"
 _r: dict = {"after": "", "listening": False}
 
@@ -51,6 +57,24 @@ def _form(name):
     if name == "hunt":
         from .Pages.Hunt import Hunt
         return Hunt
+    if name == "plan":
+        from .Pages.Plan import Plan
+        return Plan
+    if name == "print":
+        from .Pages.Print import Print
+        return Print
+    if name == "book":
+        from .Pages.Book import Book
+        return Book
+    if name == "themes":
+        from .Pages.Themes import Themes
+        return Themes
+    if name == "school":
+        from .Pages.School import School
+        return School
+    if name == "invite":
+        from .Pages.Invite import Invite
+        return Invite
     if name == "live":
         from .Pages.Live import Live
         return Live

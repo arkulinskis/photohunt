@@ -8,9 +8,11 @@
         </div>
         <div class="ui-row">
           <a class="ui-btn" href="#join"><i class="ic ic-scan"></i>Join as a kid</a>
+          <a class="ui-btn" href="#plan"><i class="ic ic-wand"></i>Plan a party</a>
           <anvil-component type="Button" name="new_button" prop:text="Bake a new hunt" prop:role='["btn", "btn-primary", "ic-plus"]'></anvil-component>
         </div>
       </div>
+      <div class="pn-notice" anvil:name="old_box"><i class="ic ic-lock"></i><div><b>Children's photos no longer stay for ever</b><p anvil:dom-node="old_text"></p></div></div>
       <anvil-component type="RepeatingPanel" name="hunts_panel" prop:item_template="PhotoHunt.Items.HuntCard" prop:role='["hunt-grid"]'></anvil-component>
       <div class="hq-empty" anvil:name="empty">
         <div class="hq-empty-art"><anvil-component type="PhotoHunt.Components.Cake" name="empty_cake" prop:flavour="strawberry" prop:total="5" prop:lit="2"></anvil-component></div>
@@ -24,6 +26,12 @@
           <anvil-component type="Button" name="empty_button" prop:text="Bake your first hunt" prop:role='["btn", "btn-primary", "btn-lg", "ic-cake"]'></anvil-component>
         </div>
       </div>
+
+      <nav class="pn-ways" aria-label="More ways to start">
+        <a href="#plan"><i class="ic ic-wand"></i><span><b>Party in ten minutes</b>Tasks, teams and a run-sheet from four answers</span></a>
+        <a href="#themes"><i class="ic ic-map"></i><span><b>Theme parties</b>Pirates, dinosaurs or detectives, ready to print</span></a>
+        <a href="#school"><i class="ic ic-flag"></i><span><b>Classes and camps</b>Animal groups, no names, photos gone the same day</span></a>
+      </nav>
 
       <div class="hq-sec"><anvil-component type="PhotoHunt.Components.Packs" name="packs"></anvil-component></div>
 

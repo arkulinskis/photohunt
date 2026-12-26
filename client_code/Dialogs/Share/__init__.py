@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ShareTemplate
-from ... import ph, state
+from ... import ph, router, state
 
 
 class Share(ShareTemplate):
@@ -10,6 +10,7 @@ class Share(ShareTemplate):
 
     def __init__(self, hunt, **properties):
         super().__init__(**properties)
+        self.h = hunt
         url = ph.join_url(hunt["code"])
         self.qr.text = url
         self.code.text = hunt["code"]
@@ -36,6 +37,11 @@ class Share(ShareTemplate):
         window.print()
         if root is not None:
             root.classList.remove("ph-printing")
+
+    @handle("more_button", "click")
+    def more_button_click(self, **event_args):
+        self.raise_event("x-close-alert", value=None)
+        router.go("print", self.h["id"])
 
     @handle("close_button", "click")
     def close_button_click(self, **event_args):

@@ -145,7 +145,7 @@ BY_ID: dict = {t["id"]: t for t in TASKS}
 assert len(TASKS) == 100, len(TASKS)
 THEME_TASKS = [dict(t, cat="theme", text=t["clue"], timer=0, proof="photo") for p in ThemePacks.PACKS for b in ("little", "big")
                for t in ThemePacks.tasks(p, b)]
-EVERY: dict = dict(BY_ID, **PartyContent.BY_ID, **{t["id"]: t for t in THEME_TASKS})   # everything that has a recorded voice
+EVERY: dict = {**BY_ID, **PartyContent.BY_ID, **{t["id"]: t for t in THEME_TASKS}}   # everything that has a recorded voice
 assert len(EVERY) == 100 + len(PartyContent.BY_ID) + len(THEME_TASKS)
 
 

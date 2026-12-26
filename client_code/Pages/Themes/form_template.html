@@ -1,0 +1,42 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-themes">
+      <div class="pn-head">
+        <h1>Three parties with a story</h1>
+        <p>Each one is a complete afternoon: a story to read aloud, eight clue cards with riddles, a map, a picture in eight pieces, badges and a diploma. Print it, hide the cards, and the children follow them by paper or with the tablet.</p>
+      </div>
+      <article class="pn-theme" anvil:name="t_pirates">
+        <img src="_/theme/theme-pirates.svg" alt="A striped flag with a gull on it, above the waves" width="640" height="320">
+        <div><h2>The Flag of the Merry Gull</h2><p anvil:dom-node="x_pirates"></p>
+          <blockquote anvil:dom-node="r_pirates"></blockquote>
+          <anvil-component type="Button" name="b_pirates" prop:text="Make the pirate party" prop:role='["btn", "btn-primary", "btn-lg", "ic-map"]'></anvil-component></div>
+      </article>
+      <article class="pn-theme" anvil:name="t_dinosaurs">
+        <img src="_/theme/theme-dinosaurs.svg" alt="A baby dinosaur looking out of its egg between ferns" width="640" height="320">
+        <div><h2>The Egg That Rolled Away</h2><p anvil:dom-node="x_dinosaurs"></p>
+          <blockquote anvil:dom-node="r_dinosaurs"></blockquote>
+          <anvil-component type="Button" name="b_dinosaurs" prop:text="Make the dinosaur party" prop:role='["btn", "btn-primary", "btn-lg", "ic-map"]'></anvil-component></div>
+      </article>
+      <article class="pn-theme" anvil:name="t_detectives">
+        <img src="_/theme/theme-detectives.svg" alt="A golden crown and a magnifying glass" width="640" height="320">
+        <div><h2>The Case of the Missing Crown</h2><p anvil:dom-node="x_detectives"></p>
+          <blockquote anvil:dom-node="r_detectives"></blockquote>
+          <anvil-component type="Button" name="b_detectives" prop:text="Make the detective party" prop:role='["btn", "btn-primary", "btn-lg", "ic-map"]'></anvil-component></div>
+      </article>
+      <section class="pn-sec pn-setup" anvil:name="setup">
+        <anvil-component type="Label" name="setup_title" prop:role='["sec-title"]'></anvil-component>
+        <div class="pn-two">
+          <label class="ui-field"><span>The children are</span><anvil-component type="DropDown" name="age_drop"></anvil-component></label>
+          <label class="ui-field"><span>Birthday child <em>(optional)</em></span><anvil-component type="TextBox" name="name_box" prop:placeholder="First name"></anvil-component></label>
+        </div>
+        <anvil-component type="Button" name="go_button" prop:text="Make it" prop:role='["btn", "btn-primary", "btn-lg", "ic-cake"]'></anvil-component>
+      </section>
+      <section class="pn-sec pn-facts">
+        <div><h3>Safe hiding places</h3><p>Shoes, books, sofa, table, toy box, coats, pillow, birthday table. Nothing near the kitchen, stairs or windows, and nothing to eat.</p></div>
+        <div><h3>For readers and for little ones</h3><p>Every card has a riddle and a short line for the youngest. On a tablet, each clue is read aloud by a friendly voice.</p></div>
+        <div><h3>Ready in fifteen minutes</h3><p>Ten sheets of paper, scissors for one of them, and a list that says exactly which card goes where.</p></div>
+      </section>
+      <p class="muted pn-price" anvil:name="price_box"><anvil-component type="Label" name="price" prop:role='["fine-print"]'></anvil-component></p>
+    </div>
+  </anvil-block>
+</anvil-form>

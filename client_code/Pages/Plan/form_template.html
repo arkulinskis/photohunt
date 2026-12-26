@@ -1,0 +1,49 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pn-plan">
+      <div class="pn-head">
+        <h1>A whole party in ten minutes</h1>
+        <p>Four answers give you tasks, teams, a run-sheet and things to print. Nothing to buy, nothing to cut out for hours.</p>
+      </div>
+      <div class="pn-plan-grid">
+        <div class="pn-ask">
+          <div class="pn-q" role="group" aria-labelledby="pq1"><h2 id="pq1">How old are the children?</h2>
+            <anvil-component type="RepeatingPanel" name="age_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component></div>
+          <div class="pn-q"><h2>How many come?</h2>
+            <div class="pn-two">
+              <label class="ui-field"><span>Children</span><anvil-component type="DropDown" name="count_drop"></anvil-component></label>
+              <label class="ui-field" anvil:name="readers_field"><span>How many can read?</span><anvil-component type="DropDown" name="readers_drop"></anvil-component></label>
+            </div></div>
+          <div class="pn-q" role="group" aria-labelledby="pq3"><h2 id="pq3">Where is it?</h2>
+            <anvil-component type="RepeatingPanel" name="place_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component>
+            <anvil-component type="Label" name="place_note" prop:role='["fine-print"]'></anvil-component></div>
+          <div class="pn-q" role="group" aria-labelledby="pq4"><h2 id="pq4">What kind of afternoon?</h2>
+            <anvil-component type="RepeatingPanel" name="calm_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["chip-row"]'></anvil-component>
+            <anvil-component type="Label" name="calm_note" prop:role='["fine-print"]'></anvil-component></div>
+          <div class="pn-q pn-two">
+            <label class="ui-field"><span>Party starts at <em>(optional)</em></span><anvil-component type="TextBox" name="start_box"></anvil-component></label>
+            <label class="ui-field"><span>Birthday child <em>(optional)</em></span><anvil-component type="TextBox" name="name_box" prop:placeholder="First name"></anvil-component></label>
+          </div>
+        </div>
+        <div class="pn-result">
+          <anvil-component type="Label" name="title" prop:role='["pn-result-title"]'></anvil-component>
+          <anvil-component type="Label" name="sum" prop:role='["page-sub"]'></anvil-component>
+          <div class="ui-row pn-go">
+            <anvil-component type="Button" name="make_button" prop:text="Make this hunt" prop:role='["btn", "btn-primary", "btn-lg", "ic-cake"]'></anvil-component>
+            <anvil-component type="Button" name="print_button" prop:text="Print the plan" prop:role='["btn", "btn-lg", "ic-printer"]'></anvil-component>
+            <anvil-component type="Button" name="shuffle_button" prop:text="Other tasks" prop:role='["btn", "btn-lg", "btn-ghost", "ic-refresh"]'></anvil-component>
+          </div>
+          <anvil-component type="Label" name="go_note" prop:role='["fine-print"]'></anvil-component>
+          <section class="pn-sec" anvil:name="teams_sec"><h2>Teams</h2><p class="muted">Every team mixes ages. The older ones read, the younger ones find. No names needed: each child is a picture.</p>
+            <anvil-component type="RepeatingPanel" name="teams_panel" prop:item_template="PhotoHunt.Items.TeamCard" prop:role='["pn-teams"]'></anvil-component></section>
+          <section class="pn-sec"><h2>The tasks</h2>
+            <anvil-component type="RepeatingPanel" name="tasks_panel" prop:item_template="PhotoHunt.Items.PlanTask" prop:role='["pn-tasks"]'></anvil-component></section>
+          <section class="pn-sec"><h2>The party, step by step</h2>
+            <anvil-component type="RepeatingPanel" name="run_panel" prop:item_template="PhotoHunt.Items.RunRow" prop:role='["pn-runs"]'></anvil-component></section>
+          <section class="pn-sec"><h2>Put ready</h2><ul class="pn-ready" anvil:dom-node="prep"></ul></section>
+        </div>
+      </div>
+      <div class="pn-off" anvil:dom-node="paper" aria-hidden="true"></div>
+    </div>
+  </anvil-block>
+</anvil-form>

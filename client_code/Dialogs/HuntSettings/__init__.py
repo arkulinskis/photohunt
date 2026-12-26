@@ -1,5 +1,6 @@
 import anvil.server
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import HuntSettingsTemplate
 from ... import ph, state
@@ -32,11 +33,16 @@ class HuntSettings(HuntSettingsTemplate):
         self.strict_drop.items = [("Easy (for little ones)", "easy"), ("Just right", "normal"), ("Tricky (big kids)", "tricky")]
         self.strict_drop.selected_value = self.h.get("strictness", "normal")
         self.message_box.text = self.h.get("message", "")
+        self.place_drop.items = [("At home", "home"), ("Park or garden", "park"), ("Indoors on a rainy day", "rain")]
+        self.place_drop.selected_value = self.h.get("place") or "home"
+        self.calm_drop.items = [("Lively: clock, ranking, confetti", False), ("Calm: no clock, no ranking, softer sounds", True)]
+        self.calm_drop.selected_value = bool(self.h.get("calm"))
         self.kinds_panel.add_event_handler("x-pick", self._pick_kind)
         self.flavours_panel.add_event_handler("x-pick", self._pick_flavour)
         self._draw()
         for box, what in ((self.age_drop, "Turning"), (self.time_drop, "Time limit"), (self.win_drop, "How to win"),
-                          (self.start_drop, "How it starts"), (self.match_drop, "Checking photos"), (self.strict_drop, "Strictness")):
+                          (self.start_drop, "How it starts"), (self.match_drop, "Checking photos"), (self.strict_drop, "Strictness"),
+                          (self.place_drop, "Where you play"), (self.calm_drop, "Pace")):
             state.set_control_attr(box, "aria-label", what)
 
     def _draw(self):
@@ -75,7 +81,8 @@ class HuntSettings(HuntSettingsTemplate):
              "birthday_age": self.age_drop.selected_value, "kind": self.kind, "flavour": self.flavour,
              "time_limit": self.time_drop.selected_value, "win_style": self.win_drop.selected_value,
              "start_mode": self.start_drop.selected_value, "match_mode": self.match_drop.selected_value,
-             "strictness": self.strict_drop.selected_value, "message": self.message_box.text or ""}
+             "strictness": self.strict_drop.selected_value, "message": self.message_box.text or "",
+             "place": self.place_drop.selected_value, "calm": bool(self.calm_drop.selected_value), "utc_offset": window.PH.utcOffset()}
         if len(d["title"].strip()) < 2:
             self.message.text, self.message.visible = "Give the hunt a name (at least 2 letters).", True
             self.title_box.focus()

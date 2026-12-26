@@ -1,0 +1,17 @@
+<div class="ui pn-dlg">
+  <h2 class="dlg-h">Team relay</h2>
+  <p>The older children read the clue, the younger ones find the thing, and they swap after every find. One phone or tablet for each team. Only say how many children there are: no names.</p>
+  <div class="pn-three">
+    <label class="ui-field"><span>Ages 3 to 5</span><anvil-component type="DropDown" name="little_drop"></anvil-component></label>
+    <label class="ui-field"><span>Ages 6 to 8</span><anvil-component type="DropDown" name="middle_drop"></anvil-component></label>
+    <label class="ui-field"><span>Ages 9 to 12</span><anvil-component type="DropDown" name="big_drop"></anvil-component></label>
+  </div>
+  <label class="ui-field"><span>Phones or tablets you have</span><anvil-component type="DropDown" name="teams_drop"></anvil-component></label>
+  <anvil-component type="Label" name="sum" prop:role='["msg-note"]'></anvil-component>
+  <anvil-component type="Label" name="message" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+  <div class="ui-row end">
+    <anvil-component type="Button" name="off_button" prop:text="Play without teams" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="save_button" prop:text="Make the teams" prop:role='["btn", "btn-primary", "ic-users"]'></anvil-component>
+  </div>
+</div>

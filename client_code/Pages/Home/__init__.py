@@ -1,6 +1,8 @@
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import HomeTemplate
+
 from ... import router, state
 
 
@@ -26,6 +28,13 @@ class Home(HomeTemplate):
             self.sub.text = "Hi %s! %s ready to play." % (first or "there", state.plural(len(d["hunts"]), "hunt"))
         else:
             self.sub.text = "Hi %s! Let's bake a hunt." % (first or "there")
+        old = [h for h in d["hunts"] if (h.get("photo_info") or {}).get("old") and h["photo_info"]["until"]]
+        self.old_box.visible = bool(old)
+        if old:
+            first = min(old, key=lambda h: h["photo_info"]["until"])
+            self.dom_nodes["old_text"].textContent = (
+                "New photos are deleted after 7 days unless you save them. Your older ones in %s stay until %s. Open the album to download them or to pick a later date." % (
+                    ", ".join(h["title"] for h in old[:3]) + (" and more" if len(old) > 3 else ""), window.PH.longDate(first["photo_info"]["until"])))
         self.hunts_panel.items = d["hunts"]
         self.hunts_panel.visible = bool(d["hunts"])
         self.empty.visible = not d["hunts"]

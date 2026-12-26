@@ -14,6 +14,7 @@
           <span class="play-spacer"></span>
           <anvil-component type="Label" name="clock" prop:role='["play-clock"]'></anvil-component>
           <anvil-component type="Label" name="count" prop:role='["play-count"]'></anvil-component>
+          <anvil-component type="Button" name="calm_button" prop:text="Calm" prop:role='["btn", "btn-sm", "ic-leaf", "pn-calm-btn"]'></anvil-component>
           <anvil-component type="Button" name="mute_button" prop:text="Sound on" prop:role='["btn", "btn-icon", "btn-sm", "ic-volume", "play-mute"]'></anvil-component>
           <a class="play-exit" href="#landing">Grown-ups</a>
         </header>
@@ -33,8 +34,19 @@
           </div>
         </div>
 
+        <div class="pn-relay" anvil:name="relay_box">
+          <div><anvil-component type="PhotoHunt.Components.Topper" name="read_badge" prop:size="84"></anvil-component><anvil-component type="Label" name="read_text"></anvil-component></div>
+          <span class="pn-relay-mid" aria-hidden="true"><i class="ic ic-arrow"></i></span>
+          <div><anvil-component type="PhotoHunt.Components.Topper" name="find_badge" prop:size="84"></anvil-component><anvil-component type="Label" name="find_text"></anvil-component></div>
+          <anvil-component type="PhotoHunt.Components.VoiceButton" name="relay_voice" prop:label="Whose turn?"></anvil-component>
+        </div>
+
         <section anvil:name="tiles_box" class="play-tiles">
           <anvil-component type="RepeatingPanel" name="tiles_panel" prop:item_template="PhotoHunt.Items.PlayTile" prop:role='["play-grid"]'></anvil-component>
+          <div class="pn-calm-row" anvil:name="calm_row">
+            <anvil-component type="Button" name="other_button" prop:text="Show me another one" prop:role='["btn", "btn-lg", "ic-refresh"]'></anvil-component>
+            <anvil-component type="Button" name="quiet_button" prop:text="Quiet place" prop:role='["btn", "btn-lg", "ic-moon"]'></anvil-component>
+          </div>
         </section>
 
         <section anvil:name="award_box" class="play-award">
@@ -55,6 +67,12 @@
           <a class="ui-btn lg" anvil:name="corner_link" href="#join"><i class="ic ic-star"></i>My Kids' corner</a>
           <a class="ui-btn lg" href="#join"><i class="ic ic-scan"></i>Play another hunt</a>
         </div>
+      </div>
+      <div class="pn-quiet" anvil:name="quiet_box" role="dialog" aria-label="Quiet place">
+        <svg viewBox="0 0 400 260" aria-hidden="true"><rect width="400" height="260" rx="30" fill="#CFE3F3"/><circle cx="318" cy="62" r="30" fill="#FFF3C9"/><path d="M0 176c70-46 130-40 200-14s140 22 200-14v82a30 30 0 0 1-30 30H30a30 30 0 0 1-30-30z" fill="#A9CDB8"/><path d="M0 206c90-30 170-6 240-2s110-10 160-26v52a30 30 0 0 1-30 30H30a30 30 0 0 1-30-30z" fill="#8DBBA0"/><g class="pn-breathe"><ellipse cx="190" cy="196" rx="66" ry="40" fill="#A97C5B"/><circle cx="246" cy="180" r="27" fill="#A97C5B"/><circle cx="228" cy="160" r="9" fill="#A97C5B"/><circle cx="262" cy="158" r="9" fill="#A97C5B"/><ellipse cx="256" cy="190" rx="12" ry="9" fill="#E2C3A2"/><path d="M232 180q5 5 10 0M250 178q5 5 10 0" stroke="#3A1E2A" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="257" cy="186" r="3" fill="#3A1E2A"/></g></svg>
+        <h2>Take your time</h2>
+        <p>The bear is resting. You can rest too. Nothing is lost, and the hunt waits for you.</p>
+        <anvil-component type="Button" name="quiet_done" prop:text="I'm ready to go on" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
       </div>
     </div>
   </anvil-block>

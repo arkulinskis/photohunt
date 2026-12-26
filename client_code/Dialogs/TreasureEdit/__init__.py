@@ -36,6 +36,7 @@ class TreasureEdit(TreasureEditTemplate):
         self.timer_drop.selected_value = self.t.get("timer", 0) or 0
         self.proof_drop.items = [("Tapping \"I did it!\"", "done"), ("Snapping a photo", "photo")]
         self.proof_drop.selected_value = self.t.get("proof") or "done"
+        self.outdoor_box.checked = bool(self.t.get("outdoor")) if self.t.get("id") else hunt.get("place") == "park"
         voice_hunt = hunt.get("kind") == "voice"
         self.photo_hint.text = ("Kids won't see this photo until they find it: they hear your clue instead. The app uses it to check their snap."
                                 if voice_hunt else "Snap it the way a kid would see it. The app compares their photo with yours.")
@@ -103,7 +104,7 @@ class TreasureEdit(TreasureEditTemplate):
             return
         fields = {"kind": self.kind, "name": name, "clue": self.clue_box.text or "", "timer": self.timer_drop.selected_value,
                   "proof": self.proof_drop.selected_value if self.kind == "task" else "photo",
-                  "remove_photo": self._remove_photo, "remove_voice": self._remove_voice}
+                  "outdoor": bool(self.outdoor_box.checked), "remove_photo": self._remove_photo, "remove_voice": self._remove_voice}
         media, sig = (self._photo[0], self._photo[1]) if self._photo else (None, None)
         voice, secs = self._voice if self._voice else (None, 0)
         self.save_button.enabled = False

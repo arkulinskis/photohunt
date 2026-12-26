@@ -1,0 +1,27 @@
+<anvil-form layout="PhotoHunt.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pn-invite">
+      <div class="pn-inv" anvil:name="closed">
+        <anvil-component type="PhotoHunt.Components.Cake" name="closed_cake" prop:flavour="vanilla" prop:total="3" prop:blown="true"></anvil-component>
+        <h1>This invitation has closed</h1>
+        <anvil-component type="Label" name="why"></anvil-component>
+      </div>
+      <div class="pn-inv" anvil:name="main">
+        <div class="pn-inv-cake"><anvil-component type="PhotoHunt.Components.Cake" name="cake" prop:total="5" prop:lit="1"></anvil-component></div>
+        <anvil-component type="Label" name="headline" prop:role='["pn-inv-title"]'></anvil-component>
+        <dl class="pn-inv-facts">
+          <div anvil:name="when_row"><dt>When</dt><dd anvil:dom-node="when"></dd></div>
+          <div anvil:name="where_row"><dt>Where</dt><dd anvil:dom-node="where"></dd></div>
+        </dl>
+        <anvil-component type="Label" name="note" prop:role='["pn-inv-note"]'></anvil-component>
+        <div class="pn-inv-clue">
+          <h2>Your first clue</h2>
+          <anvil-component type="Label" name="teaser" prop:role='["pn-inv-teaser"]'></anvil-component>
+          <anvil-component type="PhotoHunt.Components.VoiceButton" name="voice" prop:label="Hear the clue"></anvil-component>
+        </div>
+        <anvil-component type="Label" name="until" prop:role='["fine-print"]'></anvil-component>
+      </div>
+      <p class="pn-inv-foot"><a href="#landing">Made with PhotoHunt</a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -36,11 +36,34 @@
   };
   PH.topper = function (el, o) { if (el) el.innerHTML = PH.topperSvg(o); };
 
+  /* ---- who does what in a relay: a picture and a word for every child, no names */
+  var BADGE = { star: 'Star', heart: 'Heart', moon: 'Moon', flower: 'Flower', fish: 'Fish', rocket: 'Rocket' }, RANK = { little: 0, middle: 1, big: 2 };
+  PH.badgeColour = function (band) { return band === 'little' ? 'pink' : band === 'big' ? 'blue' : 'mint'; };
+  PH.crewRoles = function (members) {   // -> [{badge, band, name, role}]
+    var best = Math.max.apply(null, members.map(function (m) { return RANK[m.band]; })), mixed = members.some(function (m) { return RANK[m.band] < best; });
+    return members.map(function (m) { return { badge: m.badge, band: m.band, name: BADGE[m.badge], role: members.length < 2 ? 'reads and finds' : !mixed ? 'reads and finds in turn' : RANK[m.band] === best ? 'reads the clue' : 'finds the thing' }; });
+  };
+  PH.crew = function (el, json) {
+    if (el) el.innerHTML = PH.crewRoles(JSON.parse(json)).map(function (m) { return '<li><span class="pn-badge">' + PH.topperSvg({ topper: m.badge, colour: PH.badgeColour(m.band) }) + '</span><b>' + m.name + '</b> ' + m.role + '</li>'; }).join('');
+  };
+
   /* ---- calm: fewer sounds, no confetti, no countdown. Set by the calm version, by a hunt or by one tablet. */
   var calm = false, sfx = PH.sfx, confetti = PH.confetti, countdown = PH.countdown, banner = PH.banner;
   PH.setCalm = function (on) { calm = !!on; };
   PH.isCalm = function () { return calm; };
-  PH.sfx = function (name) { if (calm && name !== 'ding' && name !== 'pop') return; sfx(calm ? 'pop' : name); };
+  function shutter() {   // two soft clicks, like a camera
+    if (PH.muted()) return;
+    try {
+      var ac = shutter.ac || (shutter.ac = new (window.AudioContext || window.webkitAudioContext)()), t = ac.currentTime + .01;
+      if (ac.state === 'suspended') ac.resume();
+      [0, .07].forEach(function (d, k) {
+        var b = ac.createBuffer(1, 1400, ac.sampleRate), a = b.getChannelData(0), s = ac.createBufferSource(), g = ac.createGain();
+        for (var i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 6);
+        g.gain.value = k ? .3 : .45; s.buffer = b; s.connect(g); g.connect(ac.destination); s.start(t + d);
+      });
+    } catch (e) { /* sound is a nicety */ }
+  }
+  PH.sfx = function (name) { if (name === 'shutter') return shutter(); if (calm && name !== 'ding' && name !== 'pop') return; sfx(calm ? 'pop' : name); };
   PH.confetti = function (ms) { if (!calm) confetti(ms); };
   PH.countdown = function (n, done) { if (calm) { if (done) done(); } else countdown(n, done); };
   PH.banner = function (text) { if (!calm) banner(text); };

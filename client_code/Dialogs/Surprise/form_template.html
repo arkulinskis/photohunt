@@ -1,0 +1,11 @@
+<div class="ui pn-dlg">
+  <h2 class="dlg-h">Send a surprise task</h2>
+  <p>It appears on every tablet within a few seconds and adds one more candle for everybody, also for those who had finished.</p>
+  <div role="group" aria-label="Surprises"><anvil-component type="RepeatingPanel" name="ideas_panel" prop:item_template="PhotoHunt.Items.CatChip" prop:role='["pn-ideas"]'></anvil-component></div>
+  <label class="ui-field"><span>Or write your own</span><anvil-component type="TextBox" name="own_box" prop:placeholder="Everybody finds something that rolls"></anvil-component></label>
+  <anvil-component type="Label" name="message" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+  <div class="ui-row end">
+    <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="send_button" prop:text="Send it" prop:role='["btn", "btn-primary", "ic-gift"]'></anvil-component>
+  </div>
+</div>

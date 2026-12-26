@@ -208,6 +208,21 @@ def set_teams(hunt_id, bands, teams=0):
     return C.ok(hunt=Game.hunt_dict(h))
 
 
+@anvil.server.callable(require_user=True)
+def set_calm(hunt_id, on=True):
+    """The calm version on or off, also while the hunt runs: no clock, no ranking, softer sounds."""
+    me = C.require_user()
+    h = Hunts.own_hunt(hunt_id, me)
+    if h is None:
+        return C.fail("You can only change your own hunts.")
+    if h["school"]:
+        return C.fail("A class hunt never has a clock or a ranking.")
+    if on and h["status"] == "live":
+        h["ends_at"] = None
+    h.update(calm=bool(on), updated=C.now())
+    return C.ok(hunt=Game.hunt_dict(h, counts=False))
+
+
 # ---------------------------------------------------------------- rain plan
 @anvil.server.callable(require_user=True)
 @tables.in_transaction

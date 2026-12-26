@@ -23,6 +23,9 @@ class HuntCard(HuntCardTemplate):
             bits.append(state.plural(c["players"], "player"))
         if h.get("birthday_name"):
             bits.insert(0, "For %s%s" % (h["birthday_name"], (", %d" % h["birthday_age"]) if h.get("birthday_age") else ""))
+        info = h.get("photo_info") or {}
+        if info.get("photos") and info.get("until") and not h.get("demo"):
+            bits.append("photos until %s" % state.short_date(info.get("keep") or info["until"]))
         self.meta.text = " · ".join(bits)
         label, role = STATUS.get(h["status"], STATUS["draft"])
         if h.get("demo"):

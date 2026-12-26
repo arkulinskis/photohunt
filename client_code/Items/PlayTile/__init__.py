@@ -30,12 +30,14 @@ class PlayTile(PlayTileTemplate):
         else:
             name = t["name"]
         self.dom_nodes["name"].textContent = name
+        self.dom_nodes["bonus"].style.display = "" if t.get("bonus") else "none"
         self.dom_nodes["state"].textContent = STATE.get(st, "") if not (t.get("by") and st == "found") else "Found by " + t["by"]
         b = self.dom_nodes["btn"]
         for s in ("found", "review", "rejected", "todo"):
             b.classList.toggle("is-" + s, st == s)
         b.setAttribute("aria-label", "%s%s" % (name, (": " + STATE[st]) if STATE.get(st) else ""))
         b.setAttribute("data-key", t["id"])
+        b.classList.toggle("pn-one", bool(t.get("_one")))
         b.classList.toggle("bingo", bool(t.get("_bingo")))
         b.classList.toggle("in-line", bool(t.get("_line")))
 
