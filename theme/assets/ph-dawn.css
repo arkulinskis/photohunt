@@ -73,13 +73,13 @@ html.pp-preview body > *:not(#pp-root) { display: none !important; } html.pp-pre
 /* ---- landing: the party room is the page, not a picture on it */
 .pn-hero { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; max-width: 1480px; margin: 0 auto; min-height: min(760px, calc(100svh - var(--header-h))); }
 .pn-hero-copy { padding: 24px 0 40px max(24px, calc((min(100vw, 1480px) - var(--maxw)) / 2 + 24px)); position: relative; z-index: 2; }
-.pn-hero h1 { font-size: clamp(2.5rem, 4.6vw, 4.1rem); line-height: 1.02; margin-bottom: 16px; text-wrap: balance; }
+.pn-hero h1 { font-size: clamp(2.3rem, 3.9vw, 4.1rem); line-height: 1.02; margin-bottom: 16px; text-wrap: balance; }
 .pn-hero h1 em { font-style: normal; color: var(--c-brand); }
 .pn-hero .lp-lead { margin-bottom: 22px; font-size: 1.16rem; }
 .pn-vow { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0 !important; max-width: 40ch; line-height: 1.45; }
 .pn-vow .ic { color: var(--c-good); margin-top: 3px; width: 20px; height: 20px; } .pn-vow b { color: var(--c-ink); }
 .pn-room { position: relative; display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
-.pn-room-stage { position: relative; flex: 1; min-height: 480px; cursor: crosshair; touch-action: pan-y; }
+.pn-room-stage { position: relative; flex: 1; min-height: 430px; cursor: crosshair; touch-action: pan-y; }
 .pn-room-still { display: grid; place-items: center; } .pn-room-still > * { width: min(420px, 70%); }
 .pn-finder { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
 .pn-finder.on { opacity: 1; }

@@ -251,7 +251,7 @@
       api.puff = function () { cake.blow(); vf.classList.remove('on'); };
       api.sync();
       return {
-        resize: function (w, hh) { var asp = w / hh, need = 4.75, t = Math.tan(27 / 2 * Math.PI / 180); base = Math.max(need / (t * asp), (asp < 1.4 ? 3.95 : 3.55) / t); ctx.camera.position.set(0, base * .46, base * .89); ctx.camera.lookAt(0, asp < 1.4 ? .3 : .62, 0); },
+        resize: function (w, hh) { var asp = w / hh, need = 4.75, t = Math.tan(27 / 2 * Math.PI / 180); base = Math.max(need / (t * asp), 3.95 / t); ctx.camera.position.set(0, base * .46, base * .89); ctx.camera.lookAt(0, .3, 0); },
         pick: function (o) { var k = o.userData.key; if (k) api.find(k); },
         frame: function (t, dt) {
           var still = window.ND.calm(); px += (tx - px) * Math.min(1, dt * 3); pz += (ty - pz) * Math.min(1, dt * 3);
