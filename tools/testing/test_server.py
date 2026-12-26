@@ -199,13 +199,14 @@ t3 = ok(call("save_treasure", h1["id"], None, {"name": "Blue book"}, JPEG, sig(3
 ok(call("move_treasure", t3["id"], -1))
 assert [t["name"] for t in call("get_hunt", h1["id"])["treasures"]] == ["Red teapot", "Blue book", "Teddy"]
 t2b = ok(call("save_treasure", h1["id"], t2["id"], {"name": "Teddy bear", "remove_voice": True}))["treasure"]
-assert t2b["name"] == "Teddy bear" and t2b["photo_key"] == t2["photo_key"]
+assert t2b["name"] == "Teddy bear" and t2b["photo_key"].split(".")[0] == t2["photo_key"].split(".")[0]
 bad(call("add_library_tasks", h1["id"], ["nope"]))
 ok(call("set_intro", h1["id"], WEBM, 4))
 assert T.hunts.get_by_id(h1["id"])["intro_key"]
 
 # photo + voice endpoints
-r = anvil.server.ENDPOINTS["/photo/:key"](key=t1["photo_key"])
+ENDPOINT = anvil.server.ENDPOINTS["/photo/:key"]
+r = ENDPOINT(key=t1["photo_key"])
 assert r.status == 200 and r.headers["Content-Type"] == "image/jpeg"
 assert anvil.server.ENDPOINTS["/photo/:key"](key="nope").status == 404
 assert anvil.server.ENDPOINTS["/voice/:key"](key=t1["voice_key"]).status == 200
@@ -395,6 +396,249 @@ ok(call("demo_load"))
 ok(call("demo_load"))
 assert len(T.hunts.search(is_demo=True)) == 5 and T.hunts.get(code="CAKE42") is not None, "reloading replaces the demo"
 
+# ---------------------------------------------------------------------------------- New Dawn: photos, plans, teams, rain, pace, themes, school, invitations
+def clear_limits():
+    for d in anvil.server.session._all.values():
+        for k in [k for k in d if str(k).startswith("rate_")]:
+            del d[k]
+
+
+P = M["Photos"]
+cat = person("cat@example.com", "Cat")
+as_user(cat)
+ph = ok(call("create_hunt", {"title": "Photo rules", "match_mode": "honour", "utc_offset": -300}))["hunt"]
+pt = ok(call("save_treasure", ph["id"], None, {"name": "Teddy"}, JPEG, sig(1)))["treasure"]
+ok(call("start_hunt", ph["id"]))
+as_user(None)
+ptok = ok(call("join_hunt", ph["code"], "Pia"))["token"]
+ptok2 = ok(call("join_hunt", ph["code"], "Quinn"))["token"]
+r = ok(call("submit_find", ptok, pt["id"], JPEG, sig(1)))
+link = r["treasures"][0]["find_photo_key"]
+assert ENDPOINT(key=link).status == 200 and ENDPOINT(key=link).headers["Cache-Control"] == "private, no-store"
+raw = T.finds.search(hunt=T.hunts.get_by_id(ph["id"]))[0]["photo_key"]
+assert ENDPOINT(key=raw).status == 404, "the bare key opens nothing"
+k_, e_, s_ = link.split(".")
+assert ENDPOINT(key="%s.%d.%s" % (k_, int(e_) + 3600, s_)).status == 404, "a changed end time breaks the signature"
+assert ENDPOINT(key="%s.%d.%s" % (k_, 1000000000, M["Media"]._sign(k_, 1000000000))).status == 404, "an old link has closed"
+assert ENDPOINT(key="a" * 24 + "." + e_ + "." + s_).status == 404
+assert raw not in json.dumps(call("play_state", ptok2)), "another player never gets this child's photo"
+as_user(bob)
+bad(call("album", ph["id"])); bad(call("live_board", ph["id"])); bad(call("print_pack", ph["id"])); bad(call("keep_photos", ph["id"], 30))
+as_user(None)
+for fn, args in [("album", (ph["id"],)), ("live_board", (ph["id"],)), ("print_pack", (ph["id"],)), ("keep_photos", (ph["id"], 30))]:
+    assert denied(fn, *args), fn
+f = T.finds.search(hunt=T.hunts.get_by_id(ph["id"]))[0]
+assert 6.9 < (f["delete_after"] - now).total_seconds() / 86400 < 7.1, "7 days by default"
+as_user(cat)
+i = ok(call("keep_photos", ph["id"], 90))["info"]
+assert 89 < (f["delete_after"] - now).days <= 90 and i["keep"]
+bad(call("keep_photos", ph["id"], 5000))
+ok(call("keep_photos", ph["id"], 0))
+assert (f["delete_after"] - now).days <= 7
+# the date passes: closed at once, erased by the next visit of anybody
+f["delete_after"] = now - dt.timedelta(seconds=5)
+assert ENDPOINT(key=link).status == 404 and f["photo"] is None and f["photo_key"] is None, "opening a photo that is over erases it"
+f.update(photo=JPEG, photo_key=raw, delete_after=now - dt.timedelta(days=1))
+as_user(None)
+call("get_me")
+assert f["photo"] is None and f["status"] == "ok", "an ordinary visit clears it; the find and its candle stay"
+f.update(photo=JPEG, photo_key=raw, delete_after=now - dt.timedelta(days=1))
+call("play_state", ptok2)
+assert f["photo"] is None, "opening the hunt clears it"
+# photos from before the rule wait for their grown-up, then get 30 days
+f.update(photo=JPEG, photo_key=raw, delete_after=None)
+call("get_me"); call("play_state", ptok)
+assert f["photo"] is not None and f["delete_after"] is None, "old photos never vanish unseen"
+as_user(bob)
+call("get_hq")
+assert f["delete_after"] is None
+as_user(cat)
+hq = call("get_hq")
+assert 29 < (f["delete_after"] - now).total_seconds() / 86400 < 31 and [h for h in hq["hunts"] if h["id"] == ph["id"]][0]["photo_info"]["old"]
+assert ok(call("album", ph["id"]))["info"]["photos"] == 1
+# school: gone at the end of the local day
+assert P.end_of_day(dt.datetime(2027, 1, 5, 3, 0, tzinfo=dt.timezone.utc), -300) == dt.datetime(2027, 1, 5, 5, 0, tzinfo=dt.timezone.utc)
+assert P.end_of_day(dt.datetime(2027, 1, 5, 20, 0, tzinfo=dt.timezone.utc), 120) == dt.datetime(2027, 1, 5, 22, 0, tzinfo=dt.timezone.utc)
+
+# party in ten minutes
+clear_limits()
+as_user(None)
+for age in ("little", "middle", "big", "mixed"):
+    for place in ("home", "park", "rain"):
+        for n in (1, 5, 8, 17, 30):
+            for calm in (False, True):
+                clear_limits()
+                pl = ok(call("party_plan", {"age": age, "children": n, "readers": n // 3, "place": place, "calm": calm, "seed": n, "start": "14:30"}))["plan"]
+                assert len(pl["tasks"]) == M["Party"].COUNT[age] and len({t["id"] for t in pl["tasks"]}) == len(pl["tasks"]), (age, place, n, calm, len(pl["tasks"]))
+                assert sum(len(t["members"]) for t in pl["teams"]) == (n if n >= 4 else 0)
+                sizes = [len(t["members"]) for t in pl["teams"]]
+                assert not sizes or (max(sizes) - min(sizes) <= 1 and min(sizes) >= 2), sizes
+                if age == "mixed" and pl["teams"] and n // 3 >= len(pl["teams"]):
+                    assert all(any(m["band"] == "big" for m in t["members"]) for t in pl["teams"]), "a reader in every team"
+assert pl["sheet"][0]["at"] == "14:30"
+assert denied("create_party", {})
+as_user(cat)
+want = {"age": "mixed", "children": 7, "readers": 3, "place": "park", "seed": 4}
+pl = ok(call("party_plan", want))["plan"]
+ph2 = ok(call("create_party", want, "Nora", 60))["hunt"]
+got = call("get_hunt", ph2["id"])
+assert [t["clue"] for t in got["treasures"]] == [t["text"] for t in pl["tasks"]] and ph2["outdoor"] == 8 and ph2["teams"] == pl["teams"] and ph2["title"] == "Nora's party hunt"
+
+# relay: teams join with one tap, turns go round, a second tablet carries on the same game
+as_user(None)
+clear_limits()
+bad(call("join_hunt", ph2["code"], "Some Name"), "a team hunt takes no names")
+key = ph2["teams"][0]["key"]
+j = ok(call("join_hunt", ph2["code"], "ignored", "star", "pink", key))
+assert j["player"]["name"].startswith("Team ") and ok(call("join_hunt", ph2["code"], "", "star", "pink", key))["token"] == j["token"]
+as_user(cat)
+bad(call("set_teams", ph2["id"], ["big", "little"]), "not while somebody has joined")
+ok(call("start_hunt", ph2["id"]))
+as_user(None)
+st = ok(call("play_state", j["token"]))
+assert st["relay"]["read"] != st["relay"]["find"] and st["phase"] == "hunt"
+mem = [{"badge": "star", "band": "big"}, {"badge": "heart", "band": "little"}, {"badge": "moon", "band": "little"}]
+turns = [M["Game"].relay_turn(mem, i) for i in range(4)]
+assert all(t["read"] == "star" for t in turns) and [t["find"] for t in turns] == ["heart", "moon", "heart", "moon"]
+r = ok(call("submit_find", j["token"], st["treasures"][0]["id"], JPEG, None))
+assert r["found"] == 1
+
+# rain in the middle: candles stay, tasks change, the sun brings them back
+as_user(bob)
+bad(call("rain_plan", ph2["id"]))
+as_user(cat)
+before = [t["clue"] for t in call("get_hunt", ph2["id"])["treasures"]]
+own = ok(call("save_treasure", ph2["id"], None, {"name": "The garden gnome", "outdoor": True}, JPEG, sig(4), WEBM, 3))["treasure"]
+rr = ok(call("rain_plan", ph2["id"], True))
+assert rr["swapped"] == 9 and rr["hunt"]["rain"]
+wet = call("get_hunt", ph2["id"])["treasures"]
+assert not set(before) & {t["clue"] for t in wet} and wet[-1]["kind"] == "task" and wet[-1]["photo_key"] is None and wet[-1]["voice_key"] is None
+assert all(t["lib_voice"] for t in wet), "every indoor twin has a voice"
+assert ok(call("rain_plan", ph2["id"], True))["swapped"] == 0
+as_user(None)
+st = ok(call("play_state", j["token"]))
+assert st["found"] == 1 and st["treasures"][0]["state"] == "found"
+as_user(cat)
+cpw = ok(call("copy_hunt", ph2["id"]))["hunt"]
+assert [t["clue"] for t in call("get_hunt", cpw["id"])["treasures"]][:8] == before, "a copy starts sunny"
+ok(call("rain_plan", ph2["id"], False))
+dry = call("get_hunt", ph2["id"])["treasures"]
+assert [t["clue"] for t in dry][:8] == before and dry[-1]["name"] == "The garden gnome" and dry[-1]["voice_key"]
+
+# pace: pause stops the clock, resume gives the time back, the cake sets the end
+H = T.hunts.get_by_id(ph2["id"])
+left = call("live_board", ph2["id"])["seconds_left"]
+ok(call("set_pace", ph2["id"], "pause"))
+H["paused_at"] = now - dt.timedelta(minutes=3)
+as_user(None)
+assert call("play_state", j["token"])["phase"] == "pause"
+bad(call("submit_find", j["token"], dry[1]["id"], JPEG, None))
+H["ends_at"] = now - dt.timedelta(minutes=1)
+assert call("play_state", j["token"])["phase"] == "pause", "a paused hunt never runs out"
+as_user(cat)
+ok(call("set_pace", ph2["id"], "resume"))
+assert 110 <= call("live_board", ph2["id"])["seconds_left"] <= 125, call("live_board", ph2["id"])["seconds_left"]
+ok(call("set_pace", ph2["id"], "slower", 5))
+assert call("live_board", ph2["id"])["seconds_left"] > 400
+ok(call("set_pace", ph2["id"], "faster", 30))
+assert 50 <= call("live_board", ph2["id"])["seconds_left"] <= 62, "faster never ends it on the spot"
+ok(call("set_pace", ph2["id"], "cake", 12))
+assert 700 <= call("live_board", ph2["id"])["seconds_left"] <= 720
+bad(call("set_pace", ph2["id"], "explode"))
+as_user(bob)
+bad(call("set_pace", ph2["id"], "pause")); bad(call("send_surprise", ph2["id"], "u01"))
+as_user(cat)
+ideas = ok(call("surprise_ideas", ph2["id"]))["ideas"]
+ok(call("send_surprise", ph2["id"], ideas[0]["id"]))
+bad(call("send_surprise", ph2["id"], "o01"))
+ok(call("send_surprise", ph2["id"], "", "Give the dog a treat from the bowl"))
+assert call("live_board", ph2["id"])["total"] == 11 and len(call("live_board", ph2["id"])["surprises"]) == 2
+ok(call("end_hunt", ph2["id"])); ok(call("reset_hunt", ph2["id"]))
+assert len(call("get_hunt", ph2["id"])["treasures"]) == 9, "surprises leave with the party"
+# a child who finished gets to play the surprise
+fin = ok(call("create_hunt", {"title": "Quick", "match_mode": "honour", "start_mode": "self", "time_limit": 10}))["hunt"]
+ft = ok(call("save_treasure", fin["id"], None, {"name": "Sock"}))["treasure"]
+as_user(None); clear_limits()
+fk = ok(call("join_hunt", fin["code"], "Flo"))["token"]
+ok(call("go", fk))
+assert ok(call("submit_find", fk, ft["id"], JPEG))["phase"] == "done"
+as_user(cat)
+ok(call("send_surprise", fin["id"], "u03"))
+as_user(None)
+assert call("play_state", fk)["phase"] == "hunt"
+as_user(cat)
+ok(call("set_pace", fin["id"], "cake", 2))
+as_user(None)
+assert call("play_state", fk)["seconds_left"] <= 120, "the cake beats everybody's own clock"
+
+# calm: no clock, no ranks, no winner
+as_user(cat)
+cm = ok(call("create_hunt", {"title": "Calm one", "calm": True, "time_limit": 10, "match_mode": "honour"}))["hunt"]
+ct = ok(call("save_treasure", cm["id"], None, {"name": "Cushion"}))["treasure"]
+ok(call("save_treasure", cm["id"], None, {"name": "Book"}))
+ok(call("start_hunt", cm["id"]))
+as_user(None); clear_limits()
+c1 = ok(call("join_hunt", cm["code"], "Una"))["token"]; c2 = ok(call("join_hunt", cm["code"], "Vic"))["token"]
+ok(call("submit_find", c2, ct["id"], JPEG))
+st = call("play_state", c1)
+assert st["seconds_left"] is None and all(t["rank"] == 1 and not t["winner"] for t in st["team"]) and st["team"][0]["name"] == "Una"
+as_user(cat)
+ok(call("end_hunt", cm["id"]))
+rows = call("album", cm["id"])["players"]
+assert all(not set(r["stickers"]) & {"winner", "first", "speedy"} for r in rows) and all(r["award"]["key"] not in ("champ", "speedy", "first") for r in rows)
+
+# theme packs: the server holds the words back until the unlock
+as_user(None)
+tp = ok(call("theme_packs"))
+assert len(tp["packs"]) == 3 and all(len(p["sample"]) == 2 for p in tp["packs"]) and "Moss Bank" not in json.dumps(tp)
+as_user(cat); clear_limits()
+th = ok(call("create_theme_hunt", "dinosaurs", "little", "Bo", 0))["hunt"]
+pk = ok(call("print_pack", th["id"]))
+assert len(pk["treasures"]) == 8 and pk["theme"]["key"] == "dinosaurs" and len(pk["theme"]["stops"]) == 8 and th["win_style"] == "together"
+real = M["Lifetime"].unlocked
+M["Lifetime"].unlocked = lambda user=None, s=None, was_free=False: False
+bad(call("create_theme_hunt", "dinosaurs", "little"))
+ds = call("book_designs")["designs"]
+assert not ds[0]["locked"] and all(d["locked"] and "paper" not in d for d in ds[1:])
+M["Lifetime"].unlocked = real
+assert not any(d["locked"] for d in call("book_designs")["designs"])
+
+# school: animals only, checked by the grown-up, photos to the end of the day
+sch = ok(call("create_school_hunt", "nature", "middle", 5, True, 0))["hunt"]
+assert sch["school"] and len(sch["teams"]) == 5 and not sch["teams"][0]["members"]
+s0 = call("get_hunt", sch["id"])["treasures"][0]
+ok(call("start_hunt", sch["id"]))
+as_user(None); clear_limits()
+bad(call("join_hunt", sch["code"], "A Child's Real Name"))
+sj = ok(call("join_hunt", sch["code"], "A Child's Real Name", "star", "pink", "fox"))
+assert sj["player"]["name"] == "Team Fox"
+assert ok(call("submit_find", sj["token"], s0["id"], JPEG))["result"] == "review"
+sf = T.finds.search(hunt=T.hunts.get_by_id(sch["id"]))[0]
+assert (sf["delete_after"] - now).total_seconds() <= 25 * 3600
+as_user(cat)
+bad(call("keep_photos", sch["id"], 30)); ok(call("keep_photos", sch["id"], 7))
+
+# invitations: only what was typed, never the code, closed after the party
+as_user(cat)
+draft = ok(call("get_my_invite", ph2["id"]))
+assert not draft["saved"] and draft["invite"]["teaser"]
+day = (now + dt.timedelta(days=5)).date().isoformat()
+bad(call("save_invite", ph2["id"], {"headline": "Party", "date": "2020-01-01", "teaser": "Look up"}))
+iv = ok(call("save_invite", ph2["id"], {"headline": "Nora is six!", "date": day, "time": "14:00 to 16:00", "place": "", "note": "", "teaser": "I have hands but no fingers."}))["invite"]
+as_user(bob)
+bad(call("save_invite", ph2["id"], {"headline": "Bob", "date": day, "teaser": "abc"}))
+as_user(None)
+op = ok(call("open_invite", iv["key"]))
+assert op["invite"]["headline"] == "Nora is six!" and ph2["code"] not in json.dumps(op) and "key" not in op["invite"]
+bad(call("open_invite", "x" * 24))
+H["invite_until"] = now - dt.timedelta(minutes=1)
+bad(call("open_invite", iv["key"]))
+call("get_me")
+assert H["invite"] is None and H["invite_key"] is None, "the party's details are erased, not only hidden"
+missing_voice = [k for k in M["TaskLibrary"].EVERY if not (PROJECT / "theme" / "assets" / "voices" / (k + ".mp3")).exists()]
+assert not missing_voice, "tasks without a recorded voice: %d" % len(missing_voice)
+as_user(ana)
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -410,7 +654,7 @@ assert "email" in r["tables"]["users"] and "code" in r["tables"]["hunts"] and r[
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "task_library", "hunt_preview", "join_hunt",
+PUBLIC = {"party_plan", "theme_packs", "school_options", "open_invite", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "task_library", "hunt_preview", "join_hunt",
           "play_state", "go", "submit_find", "grownup_check", "kid_corner", "kid_join", "lifetime_status", "lifetime_confirm",}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:

@@ -14,6 +14,10 @@ Photo bingo (kind "bingo", for little ones): the treasures are laid out as a bin
 column or diagonal is a BINGO (a celebration and the "bingo" sticker), a full card lights every candle as usual.
 Status: draft (being made; players can join and wait) -> live -> finished. Time runs out lazily: every read calls
 tick(), which finishes a hunt (or a self-start player) whose clock has run out.
+Pace: while paused_at is set every clock stands still (clock_now); resuming moves the ends by the length of the pause. ends_at
+also works on a self-start hunt: it is the moment the cake is due, whatever each player's own clock says.
+quiet(h) = a calm or a school hunt: no ranks, no winner, no "fastest" stickers or awards.
+Teams (h["teams"]): one player row per team, named after an animal; relay_turn() says whose turn it is to read and to find.
 """
 import datetime as dt
 import secrets
@@ -22,7 +26,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import TaskLibrary
+from . import Media, PartyContent, Photos, TaskLibrary
 
 KINDS = {"photo": "Photo hunt", "voice": "Voice hunt", "task": "Task party", "mix": "Party mix", "bingo": "Photo bingo"}
 FLAVOURS = ["strawberry", "chocolate", "vanilla", "mint", "blueberry", "lemon"]
@@ -33,6 +37,7 @@ START_MODES = ["together", "self"]
 MATCH_MODES = ["magic", "judge", "honour"]
 STRICTNESS = ["easy", "normal", "tricky"]
 TIME_LIMITS = [0, 5, 10, 15, 20, 30, 45, 60]
+PLACES = ["home", "park", "rain"]
 CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I/L: easy to read out and type
 MAX_TREASURES = 30
 MAX_PLAYERS = 40
@@ -65,7 +70,21 @@ def players(h):
 
 
 def finds(h):
-    return list(app_tables.finds.search(tables.order_by("created"), hunt=h))
+    """Every find, oldest first. Whoever opens the hunt also erases the photos whose time is up."""
+    out = list(app_tables.finds.search(tables.order_by("created"), hunt=h))
+    for f in out:
+        if Photos.expired(f):
+            Photos.erase(f)
+    return out
+
+
+def quiet(h):
+    return bool(h["calm"] or h["school"])
+
+
+def clock_now(h):
+    """Now, or the moment the hunt was paused."""
+    return h["paused_at"] or C.now()
 
 
 def demo_art_url(name):
@@ -82,38 +101,44 @@ def hunt_dict(h, counts=True):
          "strictness": h["strictness"] or "normal", "status": h["status"] or "draft", "started": C.iso(h["started"]),
          "ends_at": C.iso(h["ends_at"]), "finished": C.iso(h["finished"]), "intro_key": h["intro_key"],
          "intro_seconds": h["intro_seconds"] or 0, "message": h["message"] or "", "created": C.iso(h["created"]),
-         "demo": bool(h["is_demo"])}
+         "demo": bool(h["is_demo"]), "calm": bool(h["calm"]), "school": bool(h["school"]), "theme": h["theme"] or "",
+         "place": h["place"] or "home", "rain": bool(h["rain"]), "paused": h["paused_at"] is not None,
+         "teams": teams_public(h), "invited": bool(h["invite_key"])}
     if counts:
         ts = treasures(h)
         fs = finds(h)
         d["counts"] = {"treasures": len(ts), "tasks": len([t for t in ts if t["kind"] == "task"]),
                        "players": len(players(h)), "finds": len([f for f in fs if f["status"] == "ok"]),
                        "review": len([f for f in fs if f["status"] == "review"])}
-        d["cover"] = next(({"photo_key": t["photo_key"], "art": demo_art_url(t["demo_art"])} for t in ts
+        d["outdoor"] = len([t for t in ts if t["outdoor"]])
+        d["photo_info"] = Photos.info(h, fs)
+        d["cover"] = next(({"photo_key": Media.link(t["photo_key"]), "art": demo_art_url(t["demo_art"])} for t in ts
                            if t["photo_key"] or t["demo_art"]), None)
     return d
 
 
 def lib_voice(t):
     """The library task id whose recorded voice (theme/assets/voices/<id>.mp3) says exactly this task, else ""."""
-    lib = TaskLibrary.BY_ID.get(t["task_id"] or "")
+    lib = TaskLibrary.EVERY.get(t["task_id"] or "")
     return lib["id"] if lib and (t["clue"] or "").strip() == lib["text"] else ""
 
 
 def treasure_dict(t, hide_photo=False):
     hidden = hide_photo and t["kind"] != "task"
+    swapped = bool(t["swap"])   # the rain plan put another task here: the old photo and recording don't fit it
     return {"id": t.get_id(), "position": int(t["position"] or 0), "kind": t["kind"] or "find", "name": t["name"] or "",
-            "clue": t["clue"] or "", "photo_key": None if hidden else t["photo_key"],
+            "clue": t["clue"] or "", "photo_key": None if hidden or swapped else Media.link(t["photo_key"]),
             "art": None if hidden else demo_art_url(t["demo_art"]), "has_photo": bool(t["photo_key"] or t["demo_art"]),
-            "voice_key": t["voice_key"], "voice_seconds": t["voice_seconds"] or 0, "task_id": t["task_id"],
+            "voice_key": None if swapped else t["voice_key"], "voice_seconds": t["voice_seconds"] or 0, "task_id": t["task_id"],
             "lib_voice": lib_voice(t),
-            "timer": int(t["timer"] or 0), "proof": t["proof"] or "photo", "has_target": bool(t["signature"])}
+            "timer": int(t["timer"] or 0), "proof": t["proof"] or "photo", "has_target": bool(t["signature"]),
+            "outdoor": bool(t["outdoor"]), "swapped": swapped, "bonus": bool(t["bonus"])}
 
 
 def player_dict(p):
     return {"id": p.get_id(), "name": p["name"] or "Player", "topper": p["topper"] or "star", "colour": p["colour"] or "pink",
             "joined": C.iso(p["joined"]), "started": C.iso(p["started"]), "finished": C.iso(p["finished"]),
-            "stickers": list(p["stickers"] or []), "kid": p["kid"] is not None}
+            "stickers": list(p["stickers"] or []), "kid": p["kid"] is not None, "team": p["team"] or ""}
 
 
 # ---------------------------------------------------------------- photo bingo
@@ -146,36 +171,72 @@ def bingo_done(total, found_cells):
     return [line for line in bingo_lines(total) if all(i in got for i in line)]
 
 
+# ---------------------------------------------------------------- teams
+def teams_public(h):
+    """[{"key", "name", "topper", "colour", "members": [{"badge", "band"}]}] or [] when everybody plays for themselves."""
+    out = []
+    for t in (h["teams"] or []):
+        if t.get("key") in PartyContent.ANIMAL_NAME:
+            out.append({"key": t["key"], "name": PartyContent.ANIMAL_NAME[t["key"]], "topper": "a-" + t["key"],
+                        "colour": PartyContent.ANIMAL_COLOUR[t["key"]], "members": t.get("members") or []})
+    return out
+
+
+def balance(bands, teams):
+    """Deal children into teams so that every team mixes ages. bands: "big", "middle" or "little" per child. Returns lists of
+    {"badge", "band"}, biggest first. Snake order: 1 2 3 3 2 1, so the readers are spread before the little ones follow."""
+    order = {"big": 0, "middle": 1, "little": 2}
+    kids = sorted((b for b in bands if b in order), key=lambda b: order[b])
+    teams = max(1, min(len(PartyContent.ANIMALS), teams, max(1, len(kids))))
+    out: list = [[] for _ in range(teams)]
+    for i, band in enumerate(kids):
+        lap, pos = divmod(i, teams)
+        team = out[pos if lap % 2 == 0 else teams - 1 - pos]
+        team.append({"badge": PartyContent.BADGES[len(team) % len(PartyContent.BADGES)][0], "band": band})
+    return out
+
+
+def relay_turn(members, turn):
+    """Whose turn: the older children take turns reading, everyone else takes turns finding (the youngest starts)."""
+    if len(members) < 2:
+        return None
+    rank = {"little": 0, "middle": 1, "big": 2}
+    top = max(rank.get(m["band"], 1) for m in members)
+    readers = [m for m in members if rank.get(m["band"], 1) == top] if top > 0 else list(members)
+    reader = readers[turn % len(readers)]
+    rest = sorted((m for m in members if m is not reader), key=lambda m: rank.get(m["band"], 1))
+    return {"read": reader["badge"], "find": rest[turn % len(rest)]["badge"]}
+
+
 # ---------------------------------------------------------------- clocks
 def end_time(h, p=None):
     """When the clock runs out for this player (or the hunt), or None (no time limit / not started)."""
-    limit = int(h["time_limit"] or 0)
-    if not limit:
-        return None
     if (h["start_mode"] or "together") == "together":
         return h["ends_at"]
-    if p is not None and p["started"] is not None:
-        return p["started"] + dt.timedelta(minutes=limit)
-    return None
+    limit = 0 if h["calm"] else int(h["time_limit"] or 0)
+    own = p["started"] + dt.timedelta(minutes=limit) if (limit and p is not None and p["started"] is not None) else None
+    ends = [e for e in (own, h["ends_at"]) if e is not None]
+    return min(ends) if ends else None
 
 
 def seconds_left(h, p=None):
     end = end_time(h, p)
     if end is None:
         return None
-    return max(0, int((end - C.now()).total_seconds()))
+    return max(0, int((end - clock_now(h)).total_seconds()))
 
 
 def tick(h):
     """Finish whatever ran out of time. Returns the hunt."""
-    if (h["status"] or "draft") != "live":
+    if (h["status"] or "draft") != "live" or h["paused_at"] is not None:
         return h
     now = C.now()
-    if (h["start_mode"] or "together") == "together":
-        if h["ends_at"] is not None and now >= h["ends_at"]:
-            finish(h, at=h["ends_at"])
+    if h["ends_at"] is not None and now >= h["ends_at"]:
+        finish(h, at=h["ends_at"])
         return h
-    limit = int(h["time_limit"] or 0)
+    if (h["start_mode"] or "together") == "together":
+        return h
+    limit = 0 if h["calm"] else int(h["time_limit"] or 0)
     if limit:
         for p in players(h):
             if p["started"] is not None and p["finished"] is None and now >= p["started"] + dt.timedelta(minutes=limit):
@@ -235,7 +296,7 @@ def finish(h, at=None):
     if (h["status"] or "") == "finished":
         return
     when = at or C.now()
-    h.update(status="finished", finished=when)
+    h.update(status="finished", finished=when, paused_at=None)
     ps = players(h)
     for p in ps:
         if p["finished"] is None:
@@ -261,7 +322,8 @@ def results(h, prog=None):
         fin = p["finished"] if (p["finished"] is not None and d["found"] >= total and total) else None
         return (-d["found"], fin is None, fin or C.now())
 
-    rows.sort(key=key)
+    if not quiet(h):   # a quiet hunt keeps the order in which they joined
+        rows.sort(key=key)
     out = []
     rank = 0
     last = None
@@ -270,6 +332,10 @@ def results(h, prog=None):
         if k != last:
             rank = i + 1
             last = k
+        if quiet(h):
+            d["rank"], d["winner"] = 1, False
+            out.append(d)
+            continue
         d["rank"] = 1 if together else rank
         d["winner"] = (len(prog["team"]) >= total > 0) if together else (rank == 1 and d["found"] > 0)
         out.append(d)
@@ -371,6 +437,8 @@ def give_awards(h, prog, rows, total):
     stats = _stats(h, prog, rows, total)
     given: dict = {}
     for key, title, why, icon in AWARDS:
+        if quiet(h) and key in ("champ", "speedy", "first", "seeker", "snapper"):
+            continue   # nothing that compares
         best, best_score = None, None
         for r in rows:  # best first, so a tie goes to the higher-ranked player
             if r["id"] in given:
@@ -401,14 +469,15 @@ def stickers_for(h, p, prog, total, ranking=None):
     full = (len(prog["team"]) >= total) if together else (len(mine) >= total)
     if total and full:
         out.append("team" if together else "cake")
-    if prog["ok"] and prog["ok"][0]["player"] == p:
+    calm = quiet(h)
+    if not calm and prog["ok"] and prog["ok"][0]["player"] == p:
         out.append("first")
     limit = int(h["time_limit"] or 0)
-    if not together and total and len(mine) >= total and p["started"] is not None and p["finished"] is not None:
+    if not calm and not together and total and len(mine) >= total and p["started"] is not None and p["finished"] is not None:
         took = (p["finished"] - p["started"]).total_seconds()
         if took <= (limit * 30 if limit else 300):
             out.append("speedy")
-    if not together and ranking:
+    if not calm and not together and ranking:
         me = next((r for r in ranking if r["id"] == p.get_id()), None)
         if me and me["rank"] == 1 and me["found"] > 0:
             out.append("winner")

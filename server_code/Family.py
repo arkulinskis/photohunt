@@ -127,6 +127,8 @@ def kid_join(token, code):
     if C.rate_limited("join", 20, 3600):
         return C.fail("That's a lot of joining. Wait a little and try again.")
     Game.tick(h)
+    if h["teams"]:
+        return C.ok(token="", team_code=h["code"])   # played in teams: pick the team's animal on the join page
     p, err = Play.join(h, k["name"], k["topper"], k["colour"], kid=k)
     if err or p is None:
         return C.fail(err or "That didn't work.")

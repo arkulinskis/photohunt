@@ -1,0 +1,66 @@
+/* ph-dawn.css: New Dawn (December 2026). Printed sheets (pps-), the plan, themes, school, invitation and book pages, pace
+   control, relay and calm on the children's screens, and the opened-up landing, Party HQ and live board. Loaded last.
+   Every class here starts with pps- (paper) or pn- (screen). Tokens come from app.css. */
+
+/* ---------------------------------------------------------------- paper: literal colours, never the screen's theme */
+.pps-list { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.pps-wrap { overflow: hidden; border-radius: 6px; box-shadow: 0 1px 2px rgba(58, 30, 42, .14), 0 12px 26px rgba(58, 30, 42, .13); background: #fff; }
+.pps { position: relative; box-sizing: border-box; width: 718px; height: 920px; transform-origin: 0 0; background: var(--p-paper, #fff); color: var(--p-ink, #3A1E2A); font: 600 19px/1.42 "Nunito", sans-serif; overflow: hidden; color-scheme: light; }
+.pps *, .pps *::before { box-sizing: border-box; }
+.pps-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pps-in { position: absolute; inset: 0; padding: 46px 56px 50px; }
+.pps-in.plain { padding: 0 14px; }
+.pps h1, .pps h2 { font-family: "Grandstander", sans-serif; font-weight: 800; color: var(--p-main); margin: 0 0 8px; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.pps h1 { font-size: 37px; } .pps h2 { font-size: 24px; margin-top: 20px; }
+.pps p { margin: 0 0 10px; color: inherit; }
+.pps-lead { font-size: 19px; }
+.pps-big { font-size: 27px; font-weight: 800; }
+.pps-small { font-size: 15.5px; } .pps-small.c { text-align: center; }
+.pps-mid { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.pps-qr { width: 400px; max-width: 100%; } .pps-qr.s { width: 178px; } .pps-qr svg { display: block; width: 100%; }
+.pps-code { font: 800 62px/1.1 "Grandstander", sans-serif; letter-spacing: .12em; color: var(--p-main); }
+.pps-half { position: absolute; left: 0; width: 100%; height: 450px; background: var(--p-paper); } .pps-half { top: 0; } .pps-half + .pps-half { top: 470px; }
+.pps-half .pps-in { padding: 30px 44px 24px; display: flex; flex-direction: column; gap: 10px; color: var(--p-ink); }
+.pps-team { display: flex; justify-content: space-between; align-items: center; gap: 20px; } .pps-team > div:first-child { display: flex; align-items: center; gap: 22px; }
+.pps-top { display: inline-block; flex: none; } .pps-top svg { display: block; width: 100%; }
+.pps-crew { display: flex; flex-wrap: wrap; gap: 8px 26px; } .pps-crew > div { display: grid; grid-template-columns: 62px auto; column-gap: 10px; align-items: center; font-size: 15px; line-height: 1.2; min-width: 178px; }
+.pps-crew .pps-top { grid-row: span 2; } .pps-crew b { font-size: 18px; align-self: end; } .pps-crew span:not(.pps-top) { align-self: start; } .pps-crew i { grid-column: 1 / -1; height: 20px; border-bottom: 2px dotted currentColor; opacity: .6; }
+.pps-line i, .pps-name i { display: inline-block; border-bottom: 2.5px dotted currentColor; min-width: 250px; height: 1em; }
+.pps-line.two { display: flex; gap: 30px; margin-top: 26px; } .pps-line.two i { min-width: 130px; }
+.pps-run { width: 100%; border-collapse: collapse; margin-top: 12px; } .pps-run th, .pps-run td { text-align: left; vertical-align: top; padding: 9px 0; border-top: 2px solid var(--p-soft); color: inherit; background: none; }
+.pps-run th { width: 104px; font: 800 21px/1.3 "Grandstander", sans-serif; color: var(--p-main); }
+.ppt-hide .pps-run th, .ppt-hide .pps-run td { padding: 6px 0; line-height: 1.32; } .ppt-hide .pps-run { margin: 6px 0 10px; }
+.pps-prep { list-style: none; margin: 6px 0 0; padding: 0; } .pps-prep li { display: flex; gap: 12px; padding: 6px 0; align-items: start; color: inherit; }
+.pps-tick { flex: none; width: 21px; height: 21px; border: 2.5px solid var(--p-main); border-radius: 6px; margin-top: 2px; }
+.pps-tasks { list-style: none; margin: 14px 0 0; padding: 0; } .pps-tasks li { display: flex; align-items: center; gap: 18px; padding: 8px 0; border-top: 2px solid var(--p-soft); min-height: 86px; color: inherit; font-size: 21px; font-weight: 700; } .pps-tasks li > span:nth-child(2) { flex: 1; min-width: 0; }
+.pps-tasks.tight li { min-height: 64px; padding: 4px 0; font-size: 18px; } .pps-tasks.tight .pps-candle svg { height: 46px; }
+.pps-n { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--p-main); color: #fff; font: 800 22px/1 "Grandstander", sans-serif; }
+.pps-tasks img { flex: none; width: 74px; height: 74px; object-fit: cover; border-radius: 10px; } .pps-candle { flex: none; } .pps-candle svg { display: block; height: 58px; }
+.pps-bingo { display: grid; gap: 12px; margin-top: 16px; } .pps-bingo > div { border: 3px solid var(--p-main); border-radius: 16px; overflow: hidden; text-align: center; padding: 8px; display: flex; flex-direction: column; justify-content: center; min-height: 190px; } .pps-bingo img { width: 100%; height: 150px; object-fit: contain; display: block; } .pps-bingo b { font-size: 20px; }
+.pps-say { background: var(--p-soft); border-radius: 18px; padding: 18px 22px; font-size: 23px; line-height: 1.45; font-weight: 700; }
+.pps-art { margin: 18px 0 4px; } .pps-art svg { display: block; width: 100%; border-radius: 14px; } .pps-art.cut svg { border-radius: 0; } .pps-art.small { width: 74%; }
+.pps-card { position: relative; height: 440px; margin-bottom: 20px; } .pps-card-in { position: absolute; inset: 0; padding: 40px 48px; display: grid; grid-template-columns: 210px 1fr; gap: 30px; align-items: center; } .pps-pic svg { display: block; width: 100%; }
+.pps-no { position: absolute; left: 34px; top: 30px; width: 56px; height: 56px; border-radius: 50%; background: var(--p-main); color: #fff; font: 800 30px/56px "Grandstander", sans-serif; text-align: center; }
+.pps-card h2 { font-size: 34px; margin-top: 0; } .pps-riddle { font-size: 26px; line-height: 1.36; font-weight: 700; }
+.pps-map { display: block; width: 100%; } .pps-maph { text-align: center; padding: 14px 0 6px; } .pps-map text { font-family: "Nunito", sans-serif; }
+.pps-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; } .pps-badges > div { border: 2.5px dashed var(--p-main); border-radius: 14px; text-align: center; padding: 8px 12px 14px; } .pps-badges svg { height: 62px; } .pps-badges b { display: block; font: 800 20px/1.2 "Grandstander", sans-serif; color: var(--p-main); } .pps-badges i { display: block; border-bottom: 2px dotted currentColor; height: 24px; }
+.pps-name { font: 800 52px/1.15 "Grandstander", sans-serif; color: var(--p-ink); overflow-wrap: anywhere; } .pps-name i { min-width: 460px; }
+.dip h1 { font-size: 44px; }
+.inv h1 { font-size: 50px; } .pps-facts { font-size: 24px; } .pps-facts p { margin: 0 0 4px; } .pps-facts b { display: inline-block; margin-right: 12px; color: var(--p-main); }
+.pps-note { font-size: 21px; max-width: 520px; } .pps-teaser { border: 3px dashed var(--p-main); border-radius: 22px; padding: 18px 28px 12px; margin: 14px 0; background: var(--p-soft); max-width: 560px; } .pps-teaser span { font: 800 21px/1.2 "Grandstander", sans-serif; color: var(--p-main); } .pps-teaser p { font-size: 27px; line-height: 1.34; font-weight: 700; margin: 6px 0; }
+.pps-cake { width: 330px; }
+.pps-in.bk { padding: 74px 60px 78px; display: flex; flex-direction: column; } .pps-bookhead { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; } .pps-bookhead h1, .pps-bookhead p { margin: 0; }
+.pps-photos { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); align-content: center; } .pps-photos.n1 { grid-template-columns: 66%; justify-content: center; } .pps-photos.n2, .pps-photos.n4 { grid-template-columns: repeat(2, minmax(0, 238px)); justify-content: center; } .pps-photos.n0 { display: none; }
+.pps-photos figure { margin: 0; background: #fff; padding: 8px 8px 6px; box-shadow: 0 0 0 1.5px var(--p-soft), 0 3px 9px rgba(0, 0, 0, .13); transform: rotate(-1.2deg); } .pps-photos figure:nth-child(even) { transform: rotate(1.1deg); } .pps-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--p-soft); } .pps-photos figcaption { font-size: 14px; line-height: 1.25; text-align: center; padding-top: 5px; max-height: 40px; overflow: hidden; color: var(--p-ink); }
+.pps-photos.n7 img, .pps-photos.n8 img, .pps-photos.n9 img { aspect-ratio: 1.18; }
+.pps-photos .gone { display: none; }
+.pps-thanks { display: flex; gap: 24px; align-items: center; justify-content: space-between; margin-top: 18px; font-size: 20px; } .pps-thanks p { margin: 0; } .pps-aw { flex: none; max-width: 260px; text-align: center; background: var(--p-soft); border-radius: 16px; padding: 12px 18px; font-size: 16px; } .pps-aw b { font: 800 20px/1.2 "Grandstander", sans-serif; color: var(--p-main); }
+#pp-root { display: none; }
+html.pp-preview body > *:not(#pp-root) { display: none !important; } html.pp-preview #pp-root { display: block; }
+@media print {
+  @page { margin: 10mm; }
+  html.pp-printing, html.pp-printing body { background: #fff !important; height: auto !important; overflow: visible !important; margin: 0; padding: 0; }
+  html.pp-printing body > *:not(#pp-root) { display: none !important; }
+  html.pp-printing #pp-root { display: block !important; }
+  html.pp-printing .pps { margin: 0 auto; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; } html.pp-printing .pps:last-child { break-after: auto; }
+}

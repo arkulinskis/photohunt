@@ -4,19 +4,21 @@
     FREE       what everyone gets (shown on the offer, so people see what they keep)
     PAID       what the one-time price unlocks (shown on the offer); keep each line short
     PRICE      the one-time price in US dollars
-    CAPS       fair-use limits for lifetime buyers per month, e.g. {"scans": 20} (check with Lifetime.within_cap)
-    FREE_CAPS  the same limits for free users, e.g. {"scans": 3}
-Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
+Checked on the server: Party.create_theme_hunt (theme packs) and Party.book_designs (photo book looks). Nothing that was free
+before is locked, and photo deletion, privacy, the calm version and joining never are.
 """
 APP_NAME = "PhotoHunt"
 FREE = [
-    "A party hunt with 20 tasks",
+    "Every kind of hunt, for as many parties as you like",
+    "Party in ten minutes, with everything to print",
+    "Team relay, rain plan, pace control and the calm version",
+    "School and camp hunts, invitations, the photo book in one look",
 ]
 PAID = [
-    "All 100 voiced tasks",
-    "Photo bingo print-outs",
-    "The party photo book PDF",
+    "Three theme packs: pirates, dinosaurs, detectives",
+    "Each with 8 printable clue cards, a map, props and a diploma",
+    "Four more looks for the photo book",
 ]
-PRICE = 34
+PRICE = 9
 CAPS = {}
 FREE_CAPS = {}

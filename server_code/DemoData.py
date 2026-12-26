@@ -15,6 +15,7 @@ Every demo row has is_demo=True; remove() deletes demo hunts with everything in 
 import datetime as dt
 
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 from . import Game, TaskLibrary
@@ -74,8 +75,19 @@ def state():
 
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
-    if state() == "never" or (state() == "loaded" and app_tables.hunts.get(code=BINGO_CODE) is None):
-        load()  # first visit, or demo data from before photo bingo existed
+    if _wanted():
+        _first_load()
+
+
+def _wanted():
+    """First visit, or demo data from before photo bingo existed."""
+    return state() == "never" or (state() == "loaded" and app_tables.hunts.get(code=BINGO_CODE) is None)
+
+
+@tables.in_transaction
+def _first_load():
+    if _wanted():   # two first visitors at once: only one of them loads the examples
+        load()
 
 
 def _hunt(owner, code, created, **kw):

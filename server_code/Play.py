@@ -12,7 +12,7 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import DemoData, Game, Media, Vision
+from . import DemoData, Game, Media, PartyContent, Photos, Vision
 
 
 def _player(token):
@@ -41,7 +41,10 @@ def preview(h):
             "birthday_age": int(h["birthday_age"] or 0), "flavour": h["flavour"] or "strawberry",
             "status": h["status"] or "draft", "total": len(ts), "tasks": len([t for t in ts if t["kind"] == "task"]),
             "players": len(Game.players(h)), "time_limit": int(h["time_limit"] or 0), "message": h["message"] or "",
-            "win_style": h["win_style"] or "race", "start_mode": h["start_mode"] or "together", "demo": bool(h["is_demo"])}
+            "win_style": h["win_style"] or "race", "start_mode": h["start_mode"] or "together", "demo": bool(h["is_demo"]),
+            "calm": bool(h["calm"]), "school": bool(h["school"]), "quiet": Game.quiet(h), "theme": h["theme"] or "",
+            "teams": Game.teams_public(h), "photo_days": 0 if h["school"] else Photos.DAYS,
+            "keeps": h["keep_until"] is not None and h["keep_until"] > C.now()}
 
 
 @anvil.server.callable
@@ -52,6 +55,7 @@ def hunt_preview(code):
         return C.fail("A hunt code has 6 letters and numbers.")
     if C.rate_limited("preview", 60, 600):
         return C.fail("Too many tries. Wait a few minutes and try again.")
+    Photos.sweep()
     DemoData.ensure_loaded()  # the Try-me Hunt (CAKE42) exists even before anyone opened Party HQ
     h = app_tables.hunts.get(code=code)
     if h is None:
@@ -62,8 +66,19 @@ def hunt_preview(code):
     return C.ok(hunt=preview(h))
 
 
-def join(h, name, topper, colour, kid=None):
-    """(player row, None) or (None, message). Shared with Family.kid_join."""
+def join(h, name, topper, colour, kid=None, team=""):
+    """(player row, None) or (None, message). Shared with Family.kid_join. In a hunt with teams the team's animal is the
+    whole identity: no name is taken, and a second tablet of the same team carries on the same game."""
+    teams = {t["key"]: t for t in Game.teams_public(h)}
+    if teams:
+        if team not in teams:
+            return None, "Pick your team's animal."
+        t = teams[team]
+        name, topper, colour, kid = t["name"], t["topper"], t["colour"], None
+        for p in app_tables.players.search(hunt=h, team=team):
+            return p, None
+    else:
+        team = ""
     if (h["status"] or "draft") == "finished":
         return None, "This hunt has finished. Ask a grown-up to start a new one."
     if not Game.treasures(h):
@@ -80,14 +95,15 @@ def join(h, name, topper, colour, kid=None):
     started = None
     if (h["start_mode"] or "together") == "together" and h["status"] == "live":
         started = h["started"] or now
-    p = app_tables.players.add_row(hunt=h, kid=kid, name=name, topper=topper if topper in Game.TOPPERS else "star",
+    p = app_tables.players.add_row(hunt=h, kid=kid, name=name, topper=topper if (topper in Game.TOPPERS or team) else "star",
+                                   team=team or None,
                                    colour=colour if colour in Game.COLOURS else "pink", token=Game.token(), joined=now,
                                    started=started, last_seen=now, stickers=[], is_demo=False)
     return p, None
 
 
 @anvil.server.callable
-def join_hunt(code, name, topper="star", colour="pink"):
+def join_hunt(code, name="", topper="star", colour="pink", team=""):
     code = Game.norm_code(code)
     h = app_tables.hunts.get(code=code) if len(code) == 6 else None
     if h is None:
@@ -95,7 +111,7 @@ def join_hunt(code, name, topper="star", colour="pink"):
     if C.rate_limited("join", 20, 3600):
         return C.fail("That's a lot of joining. Wait a little and try again.")
     Game.tick(h)
-    p, err = join(h, name, topper, colour)
+    p, err = join(h, name, topper, colour, team=team if isinstance(team, str) else "")
     if err or p is None:
         return C.fail(err or "That didn't work.")
     return C.ok(token=p["token"], player=Game.player_dict(p))
@@ -128,7 +144,7 @@ def state(p):
         f = my_finds.get(tid)
         d.update(state={"ok": "found", "review": "review", "rejected": "rejected"}.get(st, "todo"), by=by,
                  find_id=f.get_id() if f is not None else None,
-                 find_photo_key=f["photo_key"] if f is not None else None)
+                 find_photo_key=Media.link(f["photo_key"]) if f is not None else None)
         out.append(d)
     found = len([t for t in out if t["state"] == "found"])
     bingo = None
@@ -148,9 +164,15 @@ def state(p):
         me["stickers"] = Game.stickers_for(h, p, prog, len(out), ranking)
     waiting = (h["start_mode"] or "together") == "together" and h["status"] == "draft"
     ready = (h["start_mode"] or "together") == "self" and p["started"] is None and not finished
-    return C.ok(player=me, hunt=dict(preview(h), intro_key=h["intro_key"], match_mode=h["match_mode"] or "magic"),
-                treasures=out, found=found, total=len(out), team=team, bingo=bingo, seconds_left=Game.seconds_left(h, p),
-                phase="done" if finished else ("lobby" if waiting else ("ready" if ready else "hunt")))
+    members = next((t["members"] for t in Game.teams_public(h) if t["key"] == p["team"]), []) if p["team"] else []
+    turn = Game.relay_turn(members, len([1 for s in mine.values() if s in ("ok", "review")]))
+    if h["paused_at"] is not None and not finished:
+        phase = "pause"
+    else:
+        phase = "done" if finished else ("lobby" if waiting else ("ready" if ready else "hunt"))
+    return C.ok(relay=dict(turn, members=members) if turn else None, player=me, hunt=dict(preview(h), intro_key=h["intro_key"], match_mode=h["match_mode"] or "magic"),
+                treasures=out, found=found, total=len(out), team=team, bingo=bingo, seconds_left=None if h["calm"] else Game.seconds_left(h, p),
+                phase=phase)
 
 
 @anvil.server.callable
@@ -187,6 +209,8 @@ def _can_play(p):
         return "Wait for the grown-up to press Start."
     if (h["start_mode"] or "together") == "self" and p["started"] is None:
         return "Press Go first!"
+    if h["paused_at"] is not None and (C.now() - h["paused_at"]).total_seconds() > 60:   # a picture on its way still counts
+        return "Little break! The hunt goes on in a moment."
     return None
 
 
@@ -247,7 +271,8 @@ def submit_find(token, treasure_id, photo=None, signature=None, ask=False):
     for old in app_tables.finds.search(player=p, treasure=t, status="review"):
         old.delete()
     app_tables.finds.add_row(hunt=h, player=p, treasure=t, photo=pm, photo_key=Media.new_key() if pm is not None else None,
-                             score=score, status=status, created=C.now(), is_demo=False)
+                             score=score, status=status, created=C.now(), is_demo=False,
+                             delete_after=Photos.due(h) if pm is not None else None)
     if status == "ok":
         Game.after_find(h, p)
     r = state(p)

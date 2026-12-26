@@ -7,6 +7,8 @@ Change wording here freely; never reuse an id for a different task (old hunts ke
 """
 import anvil.server
 
+from . import PartyContent, ThemePacks
+
 CATEGORIES = [
     ("move", "Wiggle and move"),
     ("silly", "Super silly"),
@@ -141,6 +143,10 @@ for _cat, _rows in _RAW.items():
         TASKS.append({"id": "%s%02d" % (PREFIX[_cat], _i + 1), "cat": _cat, "text": _text, "timer": _timer, "proof": _proof})
 BY_ID: dict = {t["id"]: t for t in TASKS}
 assert len(TASKS) == 100, len(TASKS)
+THEME_TASKS = [dict(t, cat="theme", text=t["clue"], timer=0, proof="photo") for p in ThemePacks.PACKS for b in ("little", "big")
+               for t in ThemePacks.tasks(p, b)]
+EVERY: dict = dict(BY_ID, **PartyContent.BY_ID, **{t["id"]: t for t in THEME_TASKS})   # everything that has a recorded voice
+assert len(EVERY) == 100 + len(PartyContent.BY_ID) + len(THEME_TASKS)
 
 
 # ---------------------------------------------------------------- ready-made packs ("Ready in a minute")

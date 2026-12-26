@@ -11,10 +11,10 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import DemoData, Game, Media, TaskLibrary, Vision
+from . import DemoData, Game, Media, Photos, TaskLibrary, Vision
 
 
-def _hunt(hunt_id, me, write=True):
+def own_hunt(hunt_id, me, write=True):
     """The hunt if `me` may open it (owner; demo hunts read-only for everyone signed in), else None."""
     h = C.row_by_id(app_tables.hunts, hunt_id)
     if h is None:
@@ -26,6 +26,9 @@ def _hunt(hunt_id, me, write=True):
     return None
 
 
+_hunt = own_hunt
+
+
 def _treasure(treasure_id, me):
     t = C.row_by_id(app_tables.treasures, treasure_id)
     if t is None or t["hunt"] is None or t["hunt"]["owner"] != me or t["hunt"]["is_demo"]:
@@ -33,7 +36,7 @@ def _treasure(treasure_id, me):
     return t
 
 
-def _settings(d, old=None):
+def clean_settings(d, old=None):
     """Clean hunt settings from the browser. Returns (dict, error)."""
     d = d if isinstance(d, dict) else {}
     o = old or {}
@@ -62,7 +65,17 @@ def _settings(d, old=None):
             "flavour": pick("flavour", Game.FLAVOURS, "strawberry"), "time_limit": limit,
             "win_style": pick("win_style", Game.WIN_STYLES, "race"), "start_mode": pick("start_mode", Game.START_MODES, "together"),
             "match_mode": pick("match_mode", Game.MATCH_MODES, "magic"), "strictness": pick("strictness", Game.STRICTNESS, "normal"),
+            "calm": bool(d.get("calm", o.get("calm", False))), "place": pick("place", Game.PLACES, "home"),
             "message": C.text(d.get("message", o.get("message", "")), 160)}, None
+
+
+_settings = clean_settings
+
+
+def _utc_offset(d):
+    """The grown-up's clock, for "the end of the day" (minutes ahead of UTC, sent by the browser)."""
+    v = d.get("utc_offset") if isinstance(d, dict) else None
+    return max(-840, min(840, int(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 # ---------------------------------------------------------------- Party HQ
@@ -71,6 +84,9 @@ def get_hq():
     """Party HQ: my hunts, my kids, and the example hunts."""
     me = C.require_user()
     DemoData.ensure_loaded()
+    Photos.sweep()
+    for h in app_tables.hunts.search(owner=me):
+        Photos.start_old(h)   # photos from before the 7-day rule get their date now that their grown-up is here to see it
     mine = [Game.hunt_dict(Game.tick(h)) for h in app_tables.hunts.search(tables.order_by("created", ascending=False), owner=me)
             if not h["is_demo"]]
     from . import Family
@@ -91,7 +107,7 @@ def create_hunt(settings):
         return C.fail("You have 60 hunts. Delete an old one to make room.")
     s = s or {}
     h = app_tables.hunts.add_row(owner=me, code=Game.new_code(), status="draft", created=C.now(), updated=C.now(),
-                                 is_demo=False, **s)
+                                 is_demo=False, utc_offset=_utc_offset(settings), **s)
     return C.ok(hunt=Game.hunt_dict(h))
 
 
@@ -132,6 +148,10 @@ def update_hunt(hunt_id, settings):
     s = s or {}
     if h["status"] == "live" and s["start_mode"] != (h["start_mode"] or "together"):
         return C.fail("The hunt is running. End it first to change how it starts.")
+    if h["status"] == "live" and ((s["calm"] and not h["calm"]) or (not s["time_limit"] and h["time_limit"])):
+        h["ends_at"] = None   # the clock was just taken away
+    if h["school"]:
+        s["calm"] = bool(h["calm"])
     h.update(updated=C.now(), **s)
     return C.ok(hunt=Game.hunt_dict(h))
 
@@ -157,16 +177,19 @@ def copy_hunt(hunt_id):
         return C.fail("That's a lot of new hunts in one hour. Try again a little later.")
     s = Game.hunt_dict(h, counts=False)
     keep = ("kind", "birthday_name", "birthday_age", "flavour", "time_limit", "win_style", "start_mode", "match_mode",
-            "strictness", "message")
+            "strictness", "message", "calm", "place")
     title = ("Copy of " + s["title"]) if h["owner"] == me else s["title"]
     new = app_tables.hunts.add_row(owner=me, code=Game.new_code(), status="draft", title=title[:70], created=C.now(),
-                                   updated=C.now(), is_demo=False, **{k: s[k] for k in keep})
+                                   updated=C.now(), is_demo=False, theme=h["theme"], school=h["school"],
+                                   utc_offset=h["utc_offset"], teams=h["teams"], **{k: s[k] for k in keep})
     if h["intro_audio"] is not None:
         new.update(intro_audio=anvil.BlobMedia(h["intro_audio"].content_type, h["intro_audio"].get_bytes()),
                    intro_key=Media.new_key(), intro_seconds=h["intro_seconds"])
-    for t in Game.treasures(h):
-        row = app_tables.treasures.add_row(hunt=new, position=t["position"], kind=t["kind"], name=t["name"], clue=t["clue"],
-                                           signature=t["signature"], task_id=t["task_id"], timer=t["timer"], proof=t["proof"],
+    for t in [t for t in Game.treasures(h) if not t["bonus"]]:   # surprises belong to the party they were sent to
+        was = t["swap"] or {k: t[k] for k in ("kind", "name", "clue", "task_id", "timer", "proof")}   # the sunny version
+        row = app_tables.treasures.add_row(hunt=new, position=t["position"], kind=was["kind"], name=was["name"], clue=was["clue"],
+                                           signature=t["signature"], task_id=was["task_id"], timer=was["timer"], proof=was["proof"],
+                                           outdoor=t["outdoor"],
                                            demo_art=t["demo_art"], created=C.now(), is_demo=False)
         if t["photo"] is not None:
             row.update(photo=anvil.BlobMedia(t["photo"].content_type, t["photo"].get_bytes(), name="photo.jpg"),
@@ -217,7 +240,8 @@ def save_treasure(hunt_id, treasure_id, fields, photo=None, signature=None, voic
     proof = f.get("proof") if f.get("proof") in ("photo", "done") else ((t["proof"] if t else None) or ("photo" if kind == "find" else "done"))
     if kind == "find":
         proof = "photo"
-    changes: dict = {"kind": kind, "name": name, "clue": clue, "timer": timer if kind == "task" else 0, "proof": proof}
+    changes: dict = {"kind": kind, "name": name, "clue": clue, "timer": timer if kind == "task" else 0, "proof": proof,
+                     "swap": None, "outdoor": bool(f.get("outdoor", t["outdoor"] if t else False))}
     if photo is not None:
         pm, err = Media.photo(photo)
         if err:
@@ -320,9 +344,9 @@ def start_hunt(hunt_id):
     if h["status"] == "finished":
         return C.fail("This hunt has finished. Press Play again to reset it.")
     now = C.now()
-    limit = int(h["time_limit"] or 0)
+    limit = 0 if h["calm"] else int(h["time_limit"] or 0)
     together = (h["start_mode"] or "together") == "together"
-    h.update(status="live", started=h["started"] or now,
+    h.update(status="live", paused_at=None, started=h["started"] or now,
              ends_at=(now + dt.timedelta(minutes=limit)) if (limit and together) else None)
     if together:
         for p in Game.players(h):
@@ -376,7 +400,10 @@ def reset_hunt(hunt_id):
         f.delete()
     for p in app_tables.players.search(hunt=h):
         p.delete()
-    h.update(status="draft", started=None, ends_at=None, finished=None, updated=C.now())
+    for t in Game.treasures(h):
+        if t["bonus"]:
+            t.delete()
+    h.update(status="draft", started=None, ends_at=None, finished=None, paused_at=None, updated=C.now())
     return C.ok(hunt=Game.hunt_dict(h, counts=False))
 
 
@@ -413,16 +440,20 @@ def live_board(hunt_id):
         if t is None or p is None:
             continue
         row = {"id": f.get_id(), "player": p["name"], "topper": p["topper"], "colour": p["colour"], "treasure": t["name"],
-               "treasure_photo_key": t["photo_key"], "treasure_art": Game.demo_art_url(t["demo_art"]), "kind": t["kind"],
-               "photo_key": f["photo_key"], "art": Game.demo_art_url(f["demo_art"]), "score": f["score"],
+               "treasure_photo_key": Media.link(t["photo_key"]) if not t["swap"] else None, "treasure_art": Game.demo_art_url(t["demo_art"]), "kind": t["kind"],
+               "photo_key": Media.link(f["photo_key"]), "art": Game.demo_art_url(f["demo_art"]), "score": f["score"],
                "status": f["status"], "created": C.iso(f["created"])}
+        if t["swap"] and f["created"] is not None and C.iso(f["created"]) < t["swap"].get("at", ""):
+            row["treasure"] = t["swap"].get("name") or row["treasure"]   # taken before the rain: judge it by the old task
         if f["status"] == "review":
             review.append(row)
         if len(feed) < 12:
             feed.append(row)
     team = [{"id": tid, "name": tmap[tid]["name"], "by": pf[0]["name"]} for tid, pf in prog["team"].items() if tid in tmap]
     return C.ok(hunt=Game.hunt_dict(h, counts=False), seconds_left=Game.seconds_left(h), players=ranking,
-                review=list(reversed(review)), feed=feed, team=team, total=len(ts), now=C.iso(C.now()))
+                review=list(reversed(review)), feed=feed, team=team, total=len(ts), now=C.iso(C.now()),
+                quiet=Game.quiet(h), outdoor=len([t for t in ts if t["outdoor"]]), found=len(prog["team"]),
+                surprises=[{"id": t.get_id(), "text": t["clue"]} for t in ts if t["bonus"]])
 
 
 @anvil.server.callable(require_user=True)
@@ -459,6 +490,7 @@ def album(hunt_id):
     if h is None:
         return C.fail("That hunt isn't yours, or it was deleted.")
     Game.tick(h)
+    Photos.start_old(h)
     demo_only = bool(h["is_demo"])
     prog = Game.progress(h)
     shown = [f for f in Game.finds(h) if f["status"] in ("ok", "review") and (f["is_demo"] or not demo_only)]
@@ -468,7 +500,7 @@ def album(hunt_id):
             continue
         by_t.setdefault(f["treasure"].get_id(), []).append(
             {"id": f.get_id(), "player": f["player"]["name"], "topper": f["player"]["topper"], "colour": f["player"]["colour"],
-             "photo_key": f["photo_key"], "art": Game.demo_art_url(f["demo_art"]), "status": f["status"], "score": f["score"]})
+             "photo_key": Media.link(f["photo_key"]), "art": Game.demo_art_url(f["demo_art"]), "status": f["status"], "score": f["score"]})
     ts = []
     for t in Game.treasures(h):
         d = Game.treasure_dict(t)
@@ -485,7 +517,7 @@ def album(hunt_id):
                 r["stickers"] = Game.stickers_for(h, p, prog, len(ts), ranking)
     photos = len([f for f in shown if f["photo_key"] or f["demo_art"]])
     return C.ok(hunt=Game.hunt_dict(h, counts=False), mine=h["owner"] == me and not h["is_demo"], treasures=ts,
-                players=ranking, photos=photos)
+                players=ranking, photos=photos, info=Photos.info(h, Game.finds(h)), quiet=Game.quiet(h))
 
 
 @anvil.server.callable(require_user=True)
@@ -498,6 +530,6 @@ def delete_kid_photos(hunt_id):
     n = 0
     for f in app_tables.finds.search(hunt=h):
         if f["photo"] is not None:
-            f.update(photo=None, photo_key=None)
+            Photos.erase(f)
             n += 1
     return C.ok(deleted=n)

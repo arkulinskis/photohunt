@@ -1,18 +1,22 @@
 """Photos and voice clips: checking uploads, and serving them by random key.
 
 Photos (treasure pictures the grown-up took, finds the kids snapped) and voice clips (clues, the welcome message)
-are stored as Media on their rows, each with its own random key. Only the key reaches the browser, and only to
-people allowed to see it (the hunt's owner, the players of that hunt). The endpoints answer /_/api/photo/<key> and
-/_/api/voice/<key>. A new photo or a new recording always gets a new key, so the key doubles as the ETag;
-"no-cache" makes the browser check again each time, so a deleted photo stops at once.
+are stored as Media on their rows, each with its own random key. A photo's key alone opens nothing: link(key) adds an end
+time and a signature only this server can make, and only calls that checked who is asking (the hunt's owner, or a player of
+that hunt) hand one out. A link works for one to two hours, so an address that leaks soon opens nothing. A child's photo
+is never written to the browser's disk cache (no-store) and stops at its own date (Photos.py).
+Voice clips (the grown-up's recordings) keep their plain random key: /_/api/voice/<key>.
 Voice clips are served with byte ranges (Safari and iPhones won't play audio without them).
 """
+import hashlib
+import hmac
 import re
 import secrets
 
 import anvil
 import anvil.server
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 
@@ -25,6 +29,43 @@ PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp")
 
 def new_key():
     return secrets.token_urlsafe(18)
+
+
+LINK_SECONDS = 3600
+_secret: dict = {}
+
+
+@tables.in_transaction
+def _make_secret():
+    if C.get_setting("photo_link_secret") is None:
+        C.set_setting("photo_link_secret", secrets.token_urlsafe(32))
+    return C.get_setting("photo_link_secret")
+
+
+def _sign(key, end):
+    if "v" not in _secret:
+        _secret["v"] = C.get_setting("photo_link_secret") or _make_secret()
+    return hmac.new(str(_secret["v"]).encode(), ("%s.%d" % (key, end)).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def link(key):
+    """The address part of a photo, for somebody the caller has already checked. The same for a whole hour, so a page that
+    refreshes every few seconds doesn't load its pictures again."""
+    if not key:
+        return None
+    end = int(C.now().timestamp() // LINK_SECONDS + 2) * LINK_SECONDS
+    return "%s.%d.%s" % (key, end, _sign(key, end))
+
+
+def _open_link(text):
+    """The photo key of a link that is genuine and still open, else None."""
+    parts = str(text or "").split(".")
+    if len(parts) != 3 or not KEY_RE.match(parts[0]) or not re.match(r"^\d{9,11}$", parts[1]):
+        return None
+    key, end = parts[0], int(parts[1])
+    if end < C.now().timestamp() or not hmac.compare_digest(parts[2], _sign(key, end)):
+        return None
+    return key
 
 
 def photo(media):
@@ -80,10 +121,11 @@ def _range(raw, header):
     return 206, raw[a:b + 1], {"Content-Range": "bytes %d-%d/%d" % (a, b, n)}
 
 
-def _serve(media, key, ranges=False):
+def _serve(media, key, ranges=False, store=True):
     etag = '"%s"' % key
     ctype = media.content_type or "application/octet-stream"
-    headers = {"Content-Type": ctype, "Cache-Control": "private, no-cache", "ETag": etag}
+    headers = {"Content-Type": ctype, "Cache-Control": "private, no-cache" if store else "private, no-store", "ETag": etag,
+               "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
     if ranges:
         headers["Accept-Ranges"] = "bytes"
     req = getattr(anvil.server, "request", None)
@@ -104,13 +146,19 @@ def _missing():
 
 @anvil.server.http_endpoint("/photo/:key")
 def photo_file(key, **kw):
-    key = str(key or "")
-    if not KEY_RE.match(key):
+    key = _open_link(key)
+    if key is None:
         return _missing()
-    row = app_tables.treasures.get(photo_key=key) or app_tables.finds.get(photo_key=key)
-    if row is None or row["photo"] is None:
+    row = app_tables.treasures.get(photo_key=key)
+    if row is not None:
+        return _serve(row["photo"], key) if row["photo"] is not None else _missing()
+    f = app_tables.finds.get(photo_key=key)
+    if f is None or f["photo"] is None:
         return _missing()
-    return _serve(row["photo"], key)
+    if f["delete_after"] is not None and f["delete_after"] <= C.now():
+        f.update(photo=None, photo_key=None, delete_after=None)
+        return _missing()
+    return _serve(f["photo"], key, store=False)
 
 
 @anvil.server.http_endpoint("/voice/:key")
@@ -126,11 +174,3 @@ def voice_file(key, **kw):
     if media is None:
         return _missing()
     return _serve(media, key, ranges=True)
-
-
-def clear_photo(row):
-    row.update(photo=None, photo_key=None)
-
-
-def now():
-    return C.now()

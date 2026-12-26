@@ -213,6 +213,9 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui: {order: 11, width: 140}
+      name: delete_after
+      type: datetime
     indexes: []
     server: full
     title: Finds
@@ -335,6 +338,48 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui: {order: 23, width: 140}
+      name: calm
+      type: bool
+    - admin_ui: {order: 24, width: 140}
+      name: school
+      type: bool
+    - admin_ui: {order: 25, width: 140}
+      name: theme
+      type: string
+    - admin_ui: {order: 26, width: 140}
+      name: place
+      type: string
+    - admin_ui: {order: 27, width: 140}
+      name: teams
+      type: simpleObject
+    - admin_ui: {order: 28, width: 140}
+      name: paused_at
+      type: datetime
+    - admin_ui: {order: 29, width: 140}
+      name: cake_at
+      type: datetime
+    - admin_ui: {order: 30, width: 140}
+      name: rain
+      type: bool
+    - admin_ui: {order: 31, width: 140}
+      name: keep_until
+      type: datetime
+    - admin_ui: {order: 32, width: 140}
+      name: photos_notice
+      type: datetime
+    - admin_ui: {order: 33, width: 140}
+      name: utc_offset
+      type: number
+    - admin_ui: {order: 34, width: 140}
+      name: invite
+      type: simpleObject
+    - admin_ui: {order: 35, width: 140}
+      name: invite_key
+      type: string
+    - admin_ui: {order: 36, width: 140}
+      name: invite_until
+      type: datetime
     indexes: []
     server: full
     title: Hunts
@@ -445,6 +490,9 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui: {order: 12, width: 140}
+      name: team
+      type: string
     indexes: []
     server: full
     title: Players
@@ -537,6 +585,15 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui: {order: 17, width: 140}
+      name: outdoor
+      type: bool
+    - admin_ui: {order: 18, width: 140}
+      name: bonus
+      type: bool
+    - admin_ui: {order: 19, width: 140}
+      name: swap
+      type: simpleObject
     indexes: []
     server: full
     title: Treasures

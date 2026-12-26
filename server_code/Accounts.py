@@ -7,7 +7,7 @@ import anvil.server
 import anvil.users
 
 from . import common as C
-from . import AdminAccess
+from . import AdminAccess, Photos
 
 ADMIN_EMAILS = AdminAccess.ADMIN_EMAILS  # from the App Secret `admin_emails`
 
@@ -22,6 +22,7 @@ def me_dict(user):
 @anvil.server.callable
 def get_me():
     """The signed-in user (or None). Called when the app starts and after signing in."""
+    Photos.sweep()   # every visit clears away children's photos whose time is up
     user = anvil.users.get_user()
     if user is None:
         return None

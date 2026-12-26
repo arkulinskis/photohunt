@@ -28,9 +28,12 @@ def tasks():
     anvil.server = server
     sys.modules.setdefault("anvil", anvil)
     sys.modules.setdefault("anvil.server", server)
-    ns: dict = {}
-    exec(compile((ROOT / "server_code" / "TaskLibrary.py").read_text(encoding="utf-8"), "TaskLibrary.py", "exec"), ns)
-    return ns["TASKS"]
+    pkg = types.ModuleType("server_code")
+    pkg.__path__ = [str(ROOT / "server_code")]
+    sys.modules["server_code"] = pkg
+    import importlib
+    lib = importlib.import_module("server_code.TaskLibrary")
+    return list(lib.EVERY.values())   # the 100, the outdoor tasks and their twins, learning tasks, surprises, theme packs
 
 
 SAY = {  # spoken differently from the written text, where the voice slurred it
