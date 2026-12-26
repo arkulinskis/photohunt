@@ -7,7 +7,7 @@ Built on [Anvil](https://anvil.works) as native Anvil Forms (Python + HTML templ
 RepeatingPanels).
 
 - **App repo:** github.com/arkulinskis/photohunt (branch `master`). Anvil pulls `master`.
-- **Live:** not published yet (planned https://photohunt.arvifun.com)
+- **Live:** https://photohunt.arvifun.com
 
 ## What it does
 
@@ -37,7 +37,7 @@ RepeatingPanels).
   with the grown-up's photo and the kids' snaps, one award card per kid, a happy-birthday finale with confetti. Plays by
   itself every 5 s (Pause, Back, Next, arrow keys, space, Full screen); from the album and the finished live board.
 - **Party album** (`#album/<id>`): results with stickers, every treasure with each kid's snap (polaroids), printable
-  certificates (one page per kid), "Delete kids' photos".
+  certificates (one page per kid), "Delete kids' photos", the date the photos close, download all, photo book.
 - **Kids** (`#family`): kid profiles (first name, cake-topper avatar, colour) and each one's private Kids' corner link as a
   QR code (new link stops the old one).
 - **100 party tasks** (`#tasks`, public): 7 categories, search, "Hear it" (a recorded voice per task, theme/assets/voices, `tools/make_task_voices.py`); signed-in grown-ups add ticked
@@ -69,6 +69,32 @@ theme/assets/ph-cam.js `PH.sig64`); the server scores it against the grown-up's 
 **Demo**: five example hunts drawn with cartoon objects (theme/assets/demo-*.svg, `tools/make_demo_art.py`): a finished
 race with five players (album), the Try-me Hunt **CAKE42** anyone can play (any photo counts, no photos kept), a task party
 in the lobby, a voice riddle hunt. Little Sam's Photo Bingo, code **BINGO9**, is open to anyone like CAKE42 (a 3x3 card).
+
+## New Dawn (December 2026): the whole party, and photos that go away
+
+- **Photos deleted by default**: a child's photo can be opened for 7 days (class hunts: until the end of that day), then by
+  nobody; the file is erased with the next visit of anybody (there is no background job). The grown-up can download all
+  photos (a zip made in the browser) or choose a later date. Photos from before this version get 30 days, counted from the
+  day their grown-up opens Party HQ or the album. Photo addresses are signed and close by themselves within two hours
+  (`server_code/Photos.py`, `Media.link`).
+- **Party in ten minutes** (`#plan`, works signed out): ages, number of children, place and mood give tasks, fair teams, a
+  run-sheet and paper (`Party.party_plan`, `Party.create_party`, `PartyContent.py`).
+- **Paper** (`#print/<id>`): QR card, team cards, paper hunt or bingo card, party on one page, invitation, theme pack.
+  Drawn as HTML/SVG by `theme/assets/ph-print.js` (loaded only there); the lists are made in `client_code/sheets.py`.
+- **Team relay**: one device per team, animal teams, each child is a picture (star, heart, moon); older ones read, younger
+  ones find, the turn changes after every find, shown and spoken.
+- **Rain plan**: one tap swaps outdoor tasks for equal indoor ones, also mid-hunt; finds and candles stay.
+- **Pace**: pause, 5 minutes more or less, cake in 5 minutes, surprise task; "What the children see now"
+  (`client_code/kidview.py` holds the words for both screens); a big-screen view with the 3D cake.
+- **Calm version**: per hunt or per tablet: no clock, no ranking, softer sounds, one thing at a time, a quiet place.
+- **Theme parties** (`#themes`, the one-time unlock): pirates, dinosaurs, detectives (`ThemePacks.py`).
+- **Photo book** (`#book/<id>`): cover and thank-you pages, printed or saved as PDF by the browser. One design is free.
+- **Classes and camps** (`#school`): no names, animal groups, no clock or ranking, photos gone the same day.
+- **Invitation** (`#invite/<key>`): party facts and a first clue, on paper or as a link that closes after the party day.
+- **One price, once**: `server_code/lifetime_config.py` ($9: theme parties and extra photo book designs). Off until the
+  Stripe key is in the app's secrets. Nothing on a child's screen ever asks for money.
+- **3D** (`theme/assets/ph-nd.js` on the ND stage, landing and live board only): the party room with five hidden things,
+  and the live board's cake. Children's play pages never load it.
 
 ## Setting it up in Anvil (once)
 

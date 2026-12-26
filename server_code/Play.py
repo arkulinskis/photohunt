@@ -44,7 +44,7 @@ def preview(h):
             "win_style": h["win_style"] or "race", "start_mode": h["start_mode"] or "together", "demo": bool(h["is_demo"]),
             "calm": bool(h["calm"]), "school": bool(h["school"]), "quiet": Game.quiet(h), "theme": h["theme"] or "",
             "teams": Game.teams_public(h), "photo_days": 0 if h["school"] else Photos.DAYS,
-            "keeps": h["keep_until"] is not None and h["keep_until"] > C.now()}
+            "keeps": Game.kept_until(h)}
 
 
 @anvil.server.callable

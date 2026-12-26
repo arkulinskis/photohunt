@@ -190,7 +190,7 @@ def _promise(h):
     if h["school"]:
         end = "Your pictures are deleted at the end of the day."
     elif h["keeps"]:
-        end = "The grown-up of this hunt keeps the pictures a little longer than a week, then they are deleted."
+        end = "The grown-up of this hunt keeps the pictures until %s. Then they are deleted." % h["keeps"]
     else:
         end = "Your pictures are deleted after %d days." % h["photo_days"]
     return end + " Only the grown-up who made this hunt can see them all. Snap things, not people."

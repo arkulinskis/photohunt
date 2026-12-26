@@ -12,7 +12,7 @@ the kids' join / play / find screens. README.md lists every feature.
 
 **Where it lives:**
 - Folder `C:\Users\arkvi\Documents\CLAUDE\photohunt\` = the git clone of **github.com/arkulinskis/photohunt**, branch `master`.
-  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: not published yet.
+  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: https://photohunt.arvifun.com.
 - Made from `C:\Users\arkvi\Documents\CLAUDE\APP_MAKER\template-forms` (native Anvil Forms, Nov 2026). Anvil's own agent
   skills describe the same model: `client-forms`, `data-models`, `server-code`, `client-modules`, `anvil-yaml`
   (github.com/anvil-works/anvil-agent-references; see APP_MAKER/ANVIL_NOTES.md, "Native Anvil Forms").
@@ -39,6 +39,20 @@ details and builds; Claude deploys. Mobile-first: every page must fit 390 px. Li
    `--shots DIR` = screenshots of every page, desktop + phone, light + dark, guest + member: Read them.
 5. Commit only your files as arkulinskis with the Co-Authored-By line; `git push origin master`.
    New tables/columns: tell the user to accept the **Schema Mismatch** alert ("The schema of the source code is correct").
+
+## New Dawn (December 2026): what to know before changing it
+
+- **Children's photos**: every read goes through `Photos.py`; a find's photo has `delete_after`. Never serve a photo by its
+  bare key, always `Media.link(key)` after checking who asks. A new copy or thumbnail of a photo must be erased with it.
+- **The words on the children's screens** live in `client_code/kidview.py`; the live board shows the same ones. Change both
+  by changing that file.
+- **Tasks**: `TaskLibrary.EVERY` = library + party + twins + surprises + theme clues; every id needs a recorded voice
+  (`tools/make_task_voices.py`). An outdoor task needs an indoor twin in `PartyContent.TWINS`. No fire, water, windows,
+  roads, heights or food in any task or hiding place.
+- **Paper**: a new sheet = a type in `ph-print.js` + a list entry in `sheets.py`; the page is 718 x 920 px, prefix `pps-`.
+- **CSS**: `ph-dawn.css`, screens `pn-`, paper `pps-`. Children's play pages load only `ph-party.js`, never the 3D or print files.
+- **Payment**: `lifetime.gate("...")` before a theme party or an extra book design, checked again on the server. Never lock
+  deletion, privacy, the calm version or joining, and never show a price to a child.
 
 ## Architecture
 

@@ -71,7 +71,7 @@ def photo_line(h):
     if h.get("school"):
         return "Pictures the children take are deleted at the end of the day."
     if h.get("keeps"):
-        return "The grown-up of this hunt chose to keep the pictures a little longer."
+        return "The grown-up of this hunt keeps the pictures until %s." % h["keeps"]
     return "Pictures the children take are deleted after 7 days."
 
 

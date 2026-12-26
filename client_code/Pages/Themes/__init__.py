@@ -41,7 +41,7 @@ class Themes(ThemesTemplate):
             router.remember_after("#themes/" + k)
             router.go("auth", "signup")
             return
-        if not lifetime.gate("Theme packs"):
+        if not lifetime.gate("This theme party"):
             return
         self._choose(k)
 
@@ -55,7 +55,7 @@ class Themes(ThemesTemplate):
 
     @handle("go_button", "click")
     def go_button_click(self, **event_args):
-        if not lifetime.gate("Theme packs"):
+        if not lifetime.gate("This theme party"):
             return
         self.go_button.enabled = False
         try:

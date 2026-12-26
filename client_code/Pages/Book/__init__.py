@@ -70,7 +70,7 @@ class Book(BookTemplate):
     def _design(self, key, **event_args):
         d = next((x for x in self.designs if x["key"] == key), None)
         if d and d["locked"]:
-            if not lifetime.gate("Photo book designs"):
+            if not lifetime.gate("This photo book design"):
                 return
             self.designs = (state.call("book_designs") or {"designs": self.designs})["designs"]
         self.look = key

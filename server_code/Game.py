@@ -78,6 +78,12 @@ def finds(h):
     return out
 
 
+def kept_until(h):
+    """The day up to which the grown-up chose to keep the photos ("26 March 2027"), or "" for the normal rule."""
+    end = h["keep_until"]
+    return "%d %s" % (end.day, end.strftime("%B %Y")) if end is not None and end > C.now() else ""
+
+
 def quiet(h):
     return bool(h["calm"] or h["school"])
 
@@ -104,7 +110,7 @@ def hunt_dict(h, counts=True):
          "demo": bool(h["is_demo"]), "calm": bool(h["calm"]), "school": bool(h["school"]), "theme": h["theme"] or "",
          "place": h["place"] or "home", "rain": bool(h["rain"]), "paused": h["paused_at"] is not None,
          "teams": teams_public(h), "invited": bool(h["invite_key"]),
-         "keeps": h["keep_until"] is not None and h["keep_until"] > C.now()}
+         "keeps": kept_until(h)}
     if counts:
         ts = treasures(h)
         fs = finds(h)
