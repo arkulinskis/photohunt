@@ -42,7 +42,7 @@
     for (let n = 0; n < todo.length; n++) {
       qa('.pt.bingo')[todo[n]].click();
       (await until(() => qa('.anvil-modal button').find((x) => shown(x) && /I found it/.test(x.textContent)), 'bingo find dialog')).click();
-      await until(() => { const v = document.querySelector('.anvil-modal .ph-cam video'); return v && v.videoWidth > 0; }, 'camera', 20000);
+      await until(() => { const v = document.querySelector('.anvil-modal .ph-cam video'); return v && v.videoWidth > 0; }, 'camera', 20000); await sleep(500);
       document.querySelector('.anvil-modal .anvil-role-ph-shutter button').click();
       await until(() => !qa('.anvil-modal').some((m) => shown(m) && m.querySelector('.fn')) && qa('.pt.bingo.is-found').length === n + 1, 'bingo stamp', 30000);
     }
@@ -58,10 +58,10 @@
     const kid = (await phCall('add_kid', 'Mimi', 'heart', 'pink')).kid;
     await phCall('kid_join', kid.token, mine.code);
     const e = encodeURIComponent;
-    return ['#home', '#family', '#tasks', '#hunt/' + e(demo), '#album/' + e(demo), '#hunt/' + e(mine.id), '#live/' + e(mine.id), '#kid/' + kid.token, '#profile'];
+    return ['#home', '#family', '#tasks', '#hunt/' + e(demo), '#album/' + e(demo), '#hunt/' + e(mine.id), '#live/' + e(mine.id), '#kid/' + kid.token, '#profile', '#print/' + e(demo), '#book/' + e(demo)];
   }
   try {
-    for (const h of ['#landing', '#auth', '#auth/signup', '#join', '#join/CAKE42', '#tasks']) await check(h);
+    for (const h of ['#landing', '#auth', '#auth/signup', '#join', '#join/CAKE42', '#tasks', '#plan', '#themes', '#school']) await check(h);
     const tok = await playPages();
     await check('#play/' + tok);
     await phCall('go', tok);

@@ -41,7 +41,7 @@ def theme_sheets(pack, band):
     """The whole theme pack: story, hiding list, eight cards on four pages, map, picture in pieces with badges, diploma."""
     return ([("cards", "Clue cards", [{"type": "clue", "pack": pack, "i": i, "band": band} for i in (0, 2, 4, 6)]),
              ("story", "Story and hiding list", [{"type": "story", "pack": pack}, {"type": "hide", "pack": pack}]),
-             ("map", "The map", [{"type": "map", "pack": pack}]),
+             ("map", "The map", [{"type": "map", "pack": pack, "band": band}]),
              ("pieces", "Puzzle and badges", [{"type": "picture", "pack": pack}]),
              ("diploma", "Diploma", [{"type": "diploma", "pack": pack, "name": ""}])])
 

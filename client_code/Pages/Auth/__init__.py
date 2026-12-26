@@ -36,6 +36,8 @@ class Auth(AuthTemplate):
     def _draw(self, message=None, is_error=False):
         mode = self._mode
         heading, sub, action = HEADINGS[mode]
+        if router.after() == "#plan/make" and mode != "reset":
+            sub = "Your party plan is ready. It opens right after this."
         self.heading.text, self.sub.text, self.submit_button.text = heading, sub, action
         self.mode_tabs.visible = mode != "reset"
         self.tab_login.classes["on"] = mode == "login"

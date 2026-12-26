@@ -82,7 +82,7 @@
 
   /* ---- the map */
   var SPOT = [[120, 640], [270, 560], [130, 440], [300, 370], [470, 470], [590, 330], [420, 215], [560, 120]];
-  function mapArt(d) {
+  function mapArt(d, secret) {   // secret = the circles stay empty, so the map doesn't tell the riddles' answers
     var t = th(d.key), s = '', path = 'M' + SPOT[0].join(' ');
     for (var i = 1; i < SPOT.length; i++) { var a = SPOT[i - 1], b = SPOT[i], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, bend = i % 2 ? 26 : -26; path += 'Q' + (mx + bend) + ' ' + (my + bend) + ' ' + b.join(' '); }
     if (d.key === 'pirates') {
@@ -106,7 +106,7 @@
     s += '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".85"/><path d="' + path + '" fill="none" stroke="' + t.main + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 14"/>';
     SPOT.forEach(function (p, i) {
       var st = d.stops[i], below = p[1] < 640, name = esc(st.name), w = Math.max(74, st.name.length * 9.600 + 22);
-      s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="46" fill="#fff" stroke="' + t.main + '" stroke-width="4"/><g transform="translate(-31 -32) scale(.78)">' + place(st.place, t) + '</g>' +
+      s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="46" fill="#fff" stroke="' + t.main + '" stroke-width="4"/>' + (secret ? '' : '<g transform="translate(-31 -32) scale(.78)">' + place(st.place, t) + '</g>') +
         '<circle cx="-36" cy="-32" r="15" fill="' + t.main + '"/><text x="-36" y="-26" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">' + (i + 1) + '</text>' +
         '<g transform="translate(0 ' + (below ? 62 : 60) + ')"><rect x="' + -w / 2 + '" y="-14" width="' + w + '" height="27" rx="13" fill="#fff" stroke="' + t.ink + '" stroke-width="1.500"/><text y="5" text-anchor="middle" font-size="15.500" font-weight="800" fill="' + t.ink + '">' + name + '</text></g></g>';
     });
@@ -125,6 +125,10 @@
   }
 
   function topper(o, size) { return '<span class="pps-top" style="width:' + size + 'px">' + PH.topperSvg(o) + '</span>'; }
+  function badge(k) {   // each story's own mark, on cards whose riddle should stay a riddle
+    var t = th(k);
+    return k === 'pirates' ? svg(80, 60, ship(40, 38, .8, t)) : k === 'dinosaurs' ? svg(80, 60, foot(34, 36, -14, t.main, 1.7) + foot(58, 26, 10, t.second, 1.2)) : svg(80, 60, lens(34, 24, 1.1, t));
+  }
   function crew(members) {
     if (!members || !members.length) return '';
     return '<div class="pps-crew">' + PH.crewRoles(members).map(function (m) { return '<div>' + topper({ topper: m.badge, colour: PH.badgeColour(m.band) }, 62) + '<b>' + m.name + '</b><span>' + m.role + '</span><i></i></div>'; }).join('') + '</div>';
@@ -162,13 +166,13 @@
     },
     clue: function (d) {
       var p = d.pack, t = th(p.key);
-      return { theme: p.key, plain: true, html: [d.i, d.i + 1].map(function (i) { var s = p.stops[i]; if (!s) return ''; return '<div class="pps-card">' + frame(p.key, 440) + '<div class="pps-card-in"><span class="pps-no">' + (i + 1) + '</span><div class="pps-pic">' + svg(80, 80, place(s.place, t)) + '</div><div><h2>' + esc(s.name) + '</h2><p class="pps-riddle">' + esc(d.band === 'little' ? s.short : s.riddle) + '</p>' + (d.band === 'little' ? '' : '<p class="pps-small">For the youngest: ' + esc(s.short) + '</p>') + '</div></div></div>'; }).join('') };
+      return { theme: p.key, plain: true, html: [d.i, d.i + 1].map(function (i) { var s = p.stops[i]; if (!s) return ''; return '<div class="pps-card">' + frame(p.key, 440) + '<div class="pps-card-in"><span class="pps-no">' + (i + 1) + '</span><div class="pps-pic">' + (d.band === 'little' ? svg(80, 80, place(s.place, t)) : badge(p.key)) + '</div><div><h2>' + esc(s.name) + '</h2><p class="pps-riddle">' + esc(d.band === 'little' ? s.short : s.riddle) + '</p>' + (d.band === 'little' ? '' : '') + '</div></div>' + (d.band === 'little' ? '' : '<p class="pps-turn"><b>Stuck? Turn the card.</b> ' + esc(s.short) + '</p>') + '</div>'; }).join('') };
     },
-    map: function (d) { return { theme: d.pack.key, plain: true, html: '<h1 class="pps-maph">' + esc(d.pack.title) + '</h1>' + mapArt(d.pack) + '<p class="pps-small c">Cross off each place when you have found its card.</p>' }; },
+    map: function (d) { return { theme: d.pack.key, plain: true, html: '<h1 class="pps-maph">' + esc(d.pack.title) + '</h1>' + mapArt(d.pack, d.band !== 'little') + '<p class="pps-small c">' + (d.band === 'little' ? 'Cross off each place when you have found its card.' : 'Found a card? Draw its hiding place in the circle.') + '</p>' }; },
     picture: function (d) {
       var p = d.pack, s = art(p.key), n = ''; for (var i = 0; i < 8; i++) n += '<g><circle cx="' + (i % 4 * 160 + 18) + '" cy="' + (Math.floor(i / 4) * 160 + 18) + '" r="13" fill="#fff" stroke="' + INK + '" stroke-width="2"/><text x="' + (i % 4 * 160 + 18) + '" y="' + (Math.floor(i / 4) * 160 + 24) + '" text-anchor="middle" font-size="16" font-weight="800" fill="' + INK + '">' + (i + 1) + '</text></g>';
       s += '<path d="M160 0v320M320 0v320M480 0v320M0 160h640" stroke="' + INK + '" stroke-width="2.500" stroke-dasharray="9 7"/><rect x="1" y="1" width="638" height="318" fill="none" stroke="' + INK + '" stroke-width="2.500" stroke-dasharray="9 7"/>' + n;
-      return { theme: p.key, html: '<h1>Eight pieces</h1><p class="pps-lead">Cut along the dotted lines and hide one piece with each card. ' + esc(p.prop) + '</p><div class="pps-art cut">' + svg(640, 320, s) + '</div>' + '<h2>Badges for everybody</h2><div class="pps-badges">' + [0, 1, 2, 3, 4, 5].map(function () { return '<div>' + (p.key === 'pirates' ? svg(80, 60, ship(40, 38, .8, th(p.key))) : p.key === 'dinosaurs' ? svg(80, 60, foot(34, 36, -14, th(p.key).main, 1.700) + foot(58, 26, 10, th(p.key).second, 1.200)) : svg(80, 60, lens(34, 24, 1.100, th(p.key)))) + '<b>' + esc(p.crew) + '</b><i></i></div>'; }).join('') + '</div>' };
+      return { theme: p.key, html: '<h1>Eight pieces</h1><p class="pps-lead">Cut along the dotted lines and hide one piece with each card. ' + esc(p.prop) + '</p><div class="pps-art cut">' + svg(640, 320, s) + '</div>' + '<h2>Badges for everybody</h2><div class="pps-badges">' + [0, 1, 2, 3, 4, 5].map(function () { return '<div>' + badge(p.key) + '<b>' + esc(p.crew) + '</b><i></i></div>'; }).join('') + '</div>' };
     },
     diploma: function (d) {
       var p = d.pack; return { theme: p.key, html: '<div class="pps-mid dip"><p class="pps-lead">This is to say that</p><p class="pps-name">' + (d.name ? esc(d.name) : '<i></i>') + '</p><p class="pps-lead">' + esc(p.diploma_text) + '.</p><div class="pps-art small">' + svg(640, 320, art(p.key)) + '</div><h1>' + esc(p.diploma) + '</h1><p class="pps-line two"><span>Date <i></i></span><span>Signed by a grown-up <i></i></span></p></div>' };
@@ -221,9 +225,11 @@
     document.body.appendChild(root); document.documentElement.classList.add('pp-printing');
     var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
     return Promise.all(imgs.map(function (i) { return i.complete ? 1 : new Promise(function (ok) { i.onload = i.onerror = ok; setTimeout(ok, 8000); }); })).then(function () {
-      if (!window.PH_NO_PRINT) window.print();
-      var done = function () { document.documentElement.classList.remove('pp-printing'); root.remove(); };
-      if (!window.PH_NO_PRINT) setTimeout(done, 500);
+      if (window.PH_NO_PRINT) return root.children.length;   // tests make a PDF themselves
+      // phones open the print window a moment later and return at once, so the paper copy stays until printing is over
+      var done = function () { window.removeEventListener('afterprint', done); if (root.isConnected) { document.documentElement.classList.remove('pp-printing'); root.remove(); } };
+      window.addEventListener('afterprint', done); setTimeout(done, 120000);
+      window.print();
       return root.children.length;
     });
   };

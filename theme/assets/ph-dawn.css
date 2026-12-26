@@ -41,6 +41,7 @@
 .pps-art { margin: 18px 0 4px; } .pps-art svg { display: block; width: 100%; border-radius: 14px; } .pps-art.cut svg { border-radius: 0; } .pps-art.small { width: 74%; }
 .pps-card { position: relative; height: 440px; margin-bottom: 20px; } .pps-card-in { position: absolute; inset: 0; padding: 40px 48px; display: grid; grid-template-columns: 210px 1fr; gap: 30px; align-items: center; } .pps-pic svg { display: block; width: 100%; }
 .pps-no { position: absolute; left: 34px; top: 30px; width: 56px; height: 56px; border-radius: 50%; background: var(--p-main); color: #fff; font: 800 30px/56px "Grandstander", sans-serif; text-align: center; }
+.pps-turn { position: absolute; left: 90px; right: 90px; bottom: 26px; margin: 0; text-align: center; font-size: 17px; transform: rotate(180deg); }
 .pps-card h2 { font-size: 34px; margin-top: 0; } .pps-riddle { font-size: 26px; line-height: 1.36; font-weight: 700; }
 .pps-map { display: block; width: 100%; } .pps-maph { text-align: center; padding: 14px 0 6px; } .pps-map text { font-family: "Nunito", sans-serif; }
 .pps-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; } .pps-badges > div { border: 2.5px dashed var(--p-main); border-radius: 14px; text-align: center; padding: 8px 12px 14px; } .pps-badges svg { height: 62px; } .pps-badges b { display: block; font: 800 20px/1.2 "Grandstander", sans-serif; color: var(--p-main); } .pps-badges i { display: block; border-bottom: 2px dotted currentColor; height: 24px; }
@@ -178,3 +179,4 @@ html:has(.pn-big) { overflow: hidden; } .pn-big .pn-cake3d { height: auto; min-h
 }
 @media (max-width: 560px) { .pn-steps, .pn-list, .pn-trio { grid-template-columns: minmax(0, 1fr); } .pn-steps li { display: grid; grid-template-columns: 52px 1fr; } .pn-steps li::before { grid-row: span 2; font-size: 2.8rem; } .pn-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pn-three { grid-template-columns: minmax(0, 1fr); } .pn-band { padding-inline: 20px; } .pn-task { grid-template-columns: 28px minmax(0, 1fr); } .pn-task-x { grid-column: 2; } .pn-relay .label-text { font-size: 1.1rem; } }
 @media (prefers-reduced-motion: reduce) { .pn-breathe, .pn-finder.snap i { animation: none; } .pn-trio img { transition: none; } }
+.pn-sec > p { max-width: 68ch; }

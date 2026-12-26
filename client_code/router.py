@@ -186,6 +186,11 @@ def remember_after(target):
     _r["after"] = target
 
 
+def after():
+    """Where the visitor goes after signing in ("" = home)."""
+    return _r.get("after") or ""
+
+
 def _on_hash(event):
     show()
 

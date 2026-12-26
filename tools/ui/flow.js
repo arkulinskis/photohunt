@@ -66,11 +66,20 @@
 
   try {
     // ---------------------------------------------------------------- 1. landing + a visitor plays the demo hunt
-    await page('#landing', () => $('.lp-hero'), 'landing');
-    ok($('.lp-hero a[href="#auth/signup"]'), 'landing: hero with a sign-up link');
-    ok($('.lp-hero a[href="#join/CAKE42"]'), 'landing: Try the demo hunt');
-    await until(() => $$('.lp-party .ph-candle').length === 4, 'the hero cake');
-    ok($$('.lp-party .lp-pola').length === 4, 'landing: the cake with four polaroids');
+    await page('#landing', () => $('.pn-hero'), 'landing');
+    ok($('.pn-hero a[href="#plan"]'), 'landing: Plan a party');
+    ok($('.pn-hero a[href="#join/CAKE42"]'), 'landing: Try the demo hunt');
+    ok(/deleted after 7 days/.test($('.pn-hero').textContent), 'landing: the photo promise is on the first screen');
+    for (const k of ['Teddy', 'Sock', 'Teapot', 'Ball', 'Duck']) { await click('.pn-room-btns button', k); }
+    await click('.pn-room-btns button', 'Blow out the candles');
+    await until(() => byText('.pn-room-btns button', 'Hide them again'), 'the wish');
+    ok(true, 'landing: five things found, candles blown out');
+
+    // ---------------------------------------------------------------- 1a. a visitor plans a party without an account
+    await page('#plan', () => $('.pn-result') && /The tasks/.test($('.pn-result').textContent), 'the planner');
+    await click('.pn-ask button', 'Mixed ages');
+    await until(() => /mixed ages/.test($('.pn-result').textContent), 'a mixed-age plan');
+    ok(/Team /.test($('.pn-result').textContent) && /reads the clue/.test($('.pn-result').textContent), 'planner: mixed teams with readers and finders');
 
     await page('#join', () => $('.anvil-role-jn-code-box'), 'join');
     type($('input.anvil-role-jn-code-box, .anvil-role-jn-code-box input'), 'cake42');
@@ -229,10 +238,10 @@
     await until(closed, 'share closed');
 
     // live board: start
-    await page('#live/' + encodeURIComponent(huntId), () => $('.lv-head'), 'live board');
-    ok(/Waiting to start/.test($('.lv-head').textContent), 'live: waiting to start');
+    await page('#live/' + encodeURIComponent(huntId), () => $('.pn-live-panel'), 'live board');
+    ok(/Waiting to start/.test($('.pn-live-panel').textContent), 'live: waiting to start');
     await click('.anvil-role-btn-primary button', 'Start the hunt');
-    await until(() => /Hunt on!/.test($('.lv-head').textContent) && /1[45]:\d\d/.test($('.anvil-role-lv-clock-n').textContent), 'started');
+    await until(() => /Hunt on!/.test($('.pn-live-panel').textContent) && /1[45]:\d\d/.test($('.pn-live-clock .anvil-role-lv-clock-n').textContent), 'started');
     ok(true, 'live: Start -> Hunt on! with a 15 minute clock');
 
     // ---------------------------------------------------------------- 3. the kid plays from the Kids' corner
@@ -297,7 +306,7 @@
     ok($$('.fd').length >= 2, 'live: the activity feed');
     await click('.anvil-role-btn button', 'End the hunt');
     await click('.anvil-modal-content button', 'End the hunt');
-    await until(() => /Finished/.test($('.lv-head').textContent) && byText('.anvil-role-btn button', 'Play again'), 'ended');
+    await until(() => /Finished/.test($('.pn-live-panel').textContent) && byText('.anvil-role-btn button', 'Play again'), 'ended');
     ok(true, 'live: End the hunt -> Finished, Play again offered');
     await page(kidPlay, () => byText('.anvil-role-btn-primary button', 'Blow out the candles!'), 'the kid sees the result');
     ok($$('.play-stickers .ph-sticker').length >= 1, 'play: stickers at the end');
@@ -331,7 +340,7 @@
     ok(document.documentElement.classList.contains('ui-dark'), 'menu: Dark switches the theme');
     await click('.ui-menu .ui-seg button', 'Auto');
     await click('.ui-menu button', 'Sign out');
-    await until(() => location.hash === '#landing' && window.UI_READY && $('.ui-header .ui-btn.primary'), 'signed out');
+    await until(() => location.hash === '#landing' && window.UI_READY && $('.pn-hero') && $$('.lp-saved .sv').length >= 2, 'signed out');
     ok($$('.lp-saved .sv').length >= 2, "landing: this tablet remembers Mimi's corner and the games");
 
     say('PASSED');

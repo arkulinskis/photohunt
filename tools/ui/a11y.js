@@ -9,7 +9,7 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#join', '#join/CAKE42', '#tasks'];
+  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#join', '#join/CAKE42', '#tasks', '#plan', '#themes', '#school'];
   // member pages: memberPages() below (they need ids)
 
   // PhotoHunt: pages with ids in the address are made through the app's own server calls (window.phCall, startup.py)
@@ -45,7 +45,7 @@
     const kid = (await phCall('add_kid', 'Mimi', 'heart', 'pink')).kid;
     await phCall('kid_join', kid.token, mine.code);
     const e = encodeURIComponent;
-    return ['#home', '#family', '#tasks', '#hunt/' + e(demo), '#album/' + e(demo), '#hunt/' + e(mine.id), '#live/' + e(mine.id), '#kid/' + kid.token, '#profile'];
+    return ['#home', '#family', '#tasks', '#hunt/' + e(demo), '#album/' + e(demo), '#hunt/' + e(mine.id), '#live/' + e(mine.id), '#kid/' + kid.token, '#profile', '#print/' + e(demo), '#book/' + e(demo)];
   }
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
