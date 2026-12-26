@@ -16,7 +16,7 @@ class TreasureRow(TreasureRowTemplate):
         self.pic_box.visible, self.task_box.visible = not task, task
         self.photo.photo_key, self.photo.art, self.photo.alt = t.get("photo_key") or "", t.get("art") or "", t["name"]
         self.name.text = t["name"] or "(no name)"
-        self.clue.text = t["clue"] if (t["clue"] and t["clue"] != t["name"]) else ""
+        self.clue.text = t["clue"] if (t["clue"] and t["clue"].rstrip(".!") != t["name"].rstrip(".!")) else ""
         self.clue.visible = bool(self.clue.text)
         self.voice_chip.text = ("Voice clue %s" % ph.clock(t["voice_seconds"])) if t.get("voice_key") else ""
         self.voice_chip.visible = bool(t.get("voice_key"))

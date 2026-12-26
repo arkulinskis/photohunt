@@ -38,6 +38,7 @@ class Find(FindTemplate):
         self.mystery = mystery
         self.number.text = ("Task %d of %d" if task else "Treasure %d of %d") % (treasure["position"], total)
         self.title.text = "Mystery treasure" if mystery else treasure["name"]
+        self.title.visible = not (task and (treasure["clue"] or "").startswith(treasure["name"].rstrip("\u2026")))   # the task itself says it
         self.pic_box.visible = not task
         self.task_box.visible = task
         self.task_text.text = treasure["clue"] or treasure["name"] if task else ""

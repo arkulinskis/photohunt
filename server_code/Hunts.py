@@ -131,7 +131,7 @@ def create_pack_hunt(pack, ages):
                                  is_demo=False, **s)
     for i, tid in enumerate(pk["ids"][age["key"]]):
         task = TaskLibrary.BY_ID[tid]
-        app_tables.treasures.add_row(hunt=h, position=i + 1, kind="task", name=task["text"][:60], clue=task["text"],
+        app_tables.treasures.add_row(hunt=h, position=i + 1, kind="task", name=C.short(task["text"]), clue=task["text"],
                                      task_id=tid, timer=task["timer"], proof=task["proof"], created=C.now(), is_demo=False)
     return C.ok(hunt=Game.hunt_dict(h))
 
@@ -309,7 +309,7 @@ def add_library_tasks(hunt_id, task_ids):
         return C.fail("That would make more than %d treasures. Pick fewer tasks." % Game.MAX_TREASURES)
     for i, tid in enumerate(ids):
         task = TaskLibrary.BY_ID[tid]
-        app_tables.treasures.add_row(hunt=h, position=n + i + 1, kind="task", name=task["text"][:60], clue=task["text"],
+        app_tables.treasures.add_row(hunt=h, position=n + i + 1, kind="task", name=C.short(task["text"]), clue=task["text"],
                                      task_id=tid, timer=task["timer"], proof=task["proof"], created=C.now(), is_demo=False)
     h["updated"] = C.now()
     return C.ok(added=len(ids))
@@ -439,7 +439,7 @@ def live_board(hunt_id):
         p = f["player"]
         if t is None or p is None:
             continue
-        row = {"id": f.get_id(), "player": p["name"], "topper": p["topper"], "colour": p["colour"], "treasure": t["name"],
+        row = {"id": f.get_id(), "player": p["name"], "topper": p["topper"], "colour": p["colour"], "treasure": C.short(t["clue"], t["name"]) if t["kind"] == "task" else t["name"],
                "treasure_photo_key": Media.link(t["photo_key"]) if not t["swap"] else None, "treasure_art": Game.demo_art_url(t["demo_art"]), "kind": t["kind"],
                "photo_key": Media.link(f["photo_key"]), "art": Game.demo_art_url(f["demo_art"]), "score": f["score"],
                "status": f["status"], "created": C.iso(f["created"])}

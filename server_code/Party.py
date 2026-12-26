@@ -147,7 +147,7 @@ def _room(me):
 def _add_tasks(h, tasks, outdoor=False):
     n = len(Game.treasures(h))
     for i, t in enumerate(tasks):
-        app_tables.treasures.add_row(hunt=h, position=n + i + 1, kind="task", name=(t.get("name") or t["text"])[:60], clue=t["text"],
+        app_tables.treasures.add_row(hunt=h, position=n + i + 1, kind="task", name=C.short(t["text"], (t.get("name") or "")[:60]), clue=t["text"],
                                      task_id=t["id"], timer=t["timer"], proof=t["proof"], outdoor=outdoor or None, created=C.now(), is_demo=False)
 
 
@@ -219,6 +219,16 @@ def set_calm(hunt_id, on=True):
         return C.fail("A class hunt never has a clock or a ranking.")
     if on and h["status"] == "live":
         h["ends_at"] = None
+    elif h["calm"] and not on and h["status"] == "live" and h["time_limit"]:
+        # the clock comes back with what was left of it, and never with less than ten minutes
+        base, limit = Game.clock_now(h), dt.timedelta(minutes=int(h["time_limit"]))
+        latest = base - limit + min(limit, dt.timedelta(minutes=10))
+        if (h["start_mode"] or "together") == "together":
+            h["ends_at"] = max(h["started"] or base, latest) + limit
+        else:
+            for p in Game.players(h):
+                if p["started"] is not None and p["finished"] is None:
+                    p["started"] = max(p["started"], latest)
     h.update(calm=bool(on), updated=C.now())
     return C.ok(hunt=Game.hunt_dict(h, counts=False))
 
@@ -244,7 +254,7 @@ def rain_plan(hunt_id, on=True):
             if twin is None:   # the grown-up's own outdoor treasure: an easy thing to find indoors takes its place
                 twin = spare.pop(0) if spare else TaskLibrary.BY_ID["f01"]
             old = {k: t[k] for k in ("kind", "name", "clue", "task_id", "timer", "proof")}
-            t.update(swap=dict(old, at=C.iso(C.now())), kind="task", name=twin["text"][:60], clue=twin["text"], task_id=twin["id"],
+            t.update(swap=dict(old, at=C.iso(C.now())), kind="task", name=C.short(twin["text"]), clue=twin["text"], task_id=twin["id"],
                      timer=twin["timer"], proof=twin["proof"])
             n += 1
     else:
@@ -346,7 +356,7 @@ def send_surprise(hunt_id, task_id="", own=""):
         tid, timer, proof = None, 0, "done"
     else:
         return C.fail("Pick a surprise, or write one.")
-    app_tables.treasures.add_row(hunt=h, position=len(ts) + 1, kind="task", name=text[:60], clue=text, task_id=tid, timer=timer,
+    app_tables.treasures.add_row(hunt=h, position=len(ts) + 1, kind="task", name=C.short(text), clue=text, task_id=tid, timer=timer,
                                  proof=proof, bonus=True, created=C.now(), is_demo=False)
     for p in Game.players(h):
         if p["finished"] is not None:

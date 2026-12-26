@@ -54,8 +54,8 @@ class Hunt(HuntTemplate):
         if h["birthday_name"]:
             bits.append("for %s%s" % (h["birthday_name"], (", turning %d" % h["birthday_age"]) if h["birthday_age"] else ""))
         bits.append(("%d minutes" % h["time_limit"]) if h["time_limit"] else "no time limit")
-        bits.append("race" if h["win_style"] == "race" else "one cake for everyone")
-        self.meta.text = " · ".join(bits)
+        if not h.get("calm"):
+            bits.append("race" if h["win_style"] == "race" else "one cake for everyone")
         for flag, word in (("calm", "calm"), ("school", "for a class or camp"), ("rain", "rain plan on")):
             if h.get(flag):
                 bits.append(word)

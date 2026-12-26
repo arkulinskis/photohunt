@@ -18,7 +18,7 @@
     input.dispatchEvent(new Event('blur', { bubbles: true }));
   }
   const phCall = async (n, ...a) => JSON.parse(await window.phCall(n, JSON.stringify(a)));
-  async function bingoPage(cells) {  // photo bingo (BINGO9) with a finished row: snapped with the (fake) camera
+  async function bingoPage(cells) {  // photo bingo (BINGO9) with a finished row: with a chosen photo
     const qa = (s) => Array.from(document.querySelectorAll(s));
     const shown = (e) => e && e.getBoundingClientRect().width > 0;
     const b = (await phCall('join_hunt', 'BINGO9', 'Little Sam', 'heart', 'pink')).token;
@@ -29,8 +29,9 @@
     for (let n = 0; n < todo.length; n++) {
       qa('.pt.bingo')[todo[n]].click();
       (await until(() => qa('.anvil-modal button').find((x) => shown(x) && /I found it/.test(x.textContent)), 'bingo find dialog')).click();
-      await until(() => { const v = document.querySelector('.anvil-modal .ph-cam video'); return v && v.videoWidth > 0; }, 'camera', 20000);
-      document.querySelector('.anvil-modal .anvil-role-ph-shutter button').click();
+      const input = await until(() => $('.anvil-modal .ph-cam input[type=file]'), 'bingo file input', 20000);  // works without a (fake) camera
+      const dt = new DataTransfer(); dt.items.add(await demoFile('teddy')); input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
       await until(() => !qa('.anvil-modal').some((m) => shown(m) && m.querySelector('.fn')) && qa('.pt.bingo.is-found').length === n + 1, 'bingo stamp', 30000);
     }
     await sleep(1800);  // the BINGO! banner has gone
@@ -88,11 +89,32 @@
     const task = st.treasures.find((t) => t.kind === 'task' && t.proof === 'done');
     if (task) await phCall('submit_find', play, task.id);
     const visitor = (await phCall('join_hunt', 'CAKE42', 'Visiting Vera', 'flower', 'berry')).token;
-    const bingo = await bingoPage([0, 1, 2, 4]);
+    const bingo = await bingoPage([0, 1, 2]);
     const hq = await phCall('get_hq');
     const demo = (hq.examples.find((h) => h.birthday_name === 'Mia') || hq.examples[0]).id;
+    // New Dawn: a planned party with relay teams (half of it played), calm, class, theme and invitation
+    const plan = { age: 'mixed', children: 9, readers: 4, place: 'park', calm: false, start: '14:00', seed: 7 };
+    const party = (await phCall('create_party', plan, 'Nora', 60)).hunt;
+    await phCall('start_hunt', party.id);
+    const teams = [];
+    for (const t of party.teams) teams.push((await phCall('join_hunt', party.code, '', '', '', t.key)).token);
+    for (let k = 0; k < teams.length; k++) {
+      const s = await phCall('play_state', teams[k]);
+      for (const t of s.treasures.filter((x) => x.proof === 'done').slice(0, 3 - k)) await phCall('submit_find', teams[k], t.id);
+    }
+    const calm = (await phCall('create_party', { age: 'little', children: 3, place: 'home', calm: true, seed: 3 }, '', 60)).hunt;
+    await phCall('start_hunt', calm.id);
+    const calmPlay = (await phCall('join_hunt', calm.code, 'Ida', 'moon', 'mint')).token;
+    const school = (await phCall('create_school_hunt', 'shapes', 'middle', 5, true, 60)).hunt;
+    const theme = await phCall('create_theme_hunt', 'dinosaurs', 'middle', 'Nora', 60);
+    const day = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
+    const inv = (await phCall('save_invite', party.id, { headline: 'Nora is six!', date: day, time: '14:00 to 16:00', place: 'The green gate, you know the way',
+      note: 'Bring a jacket, we will be outside.', teaser: 'I have hands but no fingers, and a face but no nose. What am I?' })).invite;
     window.SEED = { hunt: '#hunt/' + e(hunt.id), live: '#live/' + e(hunt.id), album: '#album/' + e(demo), play: '#play/' + play,
-                    kid: '#kid/' + kids[0].token, visitor: '#play/' + visitor, bingo: '#play/' + bingo };
+                    kid: '#kid/' + kids[0].token, visitor: '#play/' + visitor, bingo: '#play/' + bingo,
+                    party: '#hunt/' + e(party.id), print: '#print/' + e(party.id), board: '#live/' + e(party.id), relay: '#play/' + teams[0],
+                    team: '#join/' + party.code, calm: '#play/' + calmPlay, classjoin: '#join/' + school.code, invite: '#invite/' + inv.key,
+                    book: '#book/' + e(demo), theme: theme.ok === false ? '#themes' : '#print/' + e(theme.hunt.id) };
     return window.SEED;
   } catch (err) {
     return { error: String(err && err.message || err) };

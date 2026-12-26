@@ -571,7 +571,16 @@ ok(call("set_pace", fin["id"], "cake", 2))
 as_user(None)
 assert call("play_state", fk)["seconds_left"] <= 120, "the cake beats everybody's own clock"
 
-# calm: no clock, no ranks, no winner
+# calm: no clock, no ranks, no winner; and the clock comes back when it is switched off mid-hunt
+as_user(cat)
+cb = ok(call("create_hunt", {"title": "On and off", "time_limit": 20, "match_mode": "honour"}))["hunt"]
+ok(call("add_library_tasks", cb["id"], ["m01"]))
+ok(call("start_hunt", cb["id"]))
+ok(call("set_calm", cb["id"], True))
+assert ok(call("live_board", cb["id"]))["seconds_left"] is None
+ok(call("set_calm", cb["id"], False))
+left = ok(call("live_board", cb["id"]))["seconds_left"]
+assert 19 * 60 < left <= 20 * 60, left
 as_user(cat)
 cm = ok(call("create_hunt", {"title": "Calm one", "calm": True, "time_limit": 10, "match_mode": "honour"}))["hunt"]
 ct = ok(call("save_treasure", cm["id"], None, {"name": "Cushion"}))["treasure"]

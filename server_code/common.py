@@ -111,3 +111,17 @@ def set_setting(key, value):
         app_tables.app_settings.add_row(key=key, value=value)
     else:
         row["value"] = value
+
+
+def short(text, name=""):
+    """A task's name on a tile: its first sentence, or as many whole words as fit in 60 letters. A name that somebody
+    typed stays as it is; names cut in the middle of a word by older versions are mended when they are shown."""
+    text, name = str(text or "").strip(), str(name or "").strip()
+    if name and not (len(name) > 55 and text.startswith(name)):
+        return name
+    first = text.split(". ")[0].strip()
+    if first != text and first[-1:] not in ".!?":
+        first += "."
+    if len(first) <= 60:
+        return first
+    return first[:59].rsplit(" ", 1)[0].rstrip(" ,.:;") + "\u2026"

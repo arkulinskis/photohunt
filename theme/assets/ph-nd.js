@@ -134,7 +134,7 @@
     var c = sun.shadow.camera; c.left = c.bottom = -size; c.right = c.top = size; c.near = 1; c.far = 24; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
     ctx.scene.add(sun, sky); ctx.renderer.shadowMap.enabled = true; ctx.renderer.shadowMap.type = T.PCFSoftShadowMap;
     ctx.renderer.toneMapping = T.NoToneMapping;
-    return function () { var d = dark(); sun.intensity = d ? 1.15 : 2.1; sun.color.set(d ? '#FFD9B8' : '#FFF6EA'); sky.intensity = d ? .95 : 1.75; sky.color.set(d ? '#FFD6E4' : '#FFFFFF'); sky.groundColor.set(d ? '#5B2C40' : '#FFD3E0'); return d; };
+    return function () { var d = dark(); sun.intensity = d ? 1.75 : 2.1; sun.color.set(d ? '#FFEEDF' : '#FFF6EA'); sky.intensity = d ? 1.4 : 1.75; sky.color.set(d ? '#FFF0F5' : '#FFFFFF'); sky.groundColor.set(d ? '#8A4A64' : '#FFD3E0'); return d; };
   }
 
   /* ================================================================ the party room */
@@ -235,7 +235,7 @@
       var cake = Cake(T, K, { flavour: 'strawberry', total: 5, r: .82, h: .56, candle: .5, fat: 1.35, flame: 1.35, mat: mat, lamp: 9, seed: 4 }); cake.group.position.set(0, 1.07, .1); W.add(cake.group);
       var obj = things(T, K, mat), hop = {}, keys = Object.keys(SPOT);
       keys.forEach(function (k) { var s = SPOT[k], m = obj[k]; m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(s[4]); m.userData.key = k; W.add(m);
-        var hit = new T.Mesh(new T.SphereGeometry(ctx.small ? .72 : .56, 8, 6), new T.MeshBasicMaterial({ visible: false })); hit.position.set(s[0], s[1] + .45, s[2]); hit.userData.key = k; W.add(hit); ctx.pickables.push(hit); });
+        var hit = new T.Mesh(new T.SphereGeometry(ctx.small ? .95 : .6, 8, 6), new T.MeshBasicMaterial({ visible: false })); hit.position.set(s[0], s[1] + .5 * s[4], s[2]); hit.userData.key = k; W.add(hit); ctx.pickables.push(hit); });
       var off = onTheme(function () { tint(); sh(); if (h) h.redraw(); }), px = 0, pz = 0, tx = 0, ty = 0, v = new T.Vector3(), base = 15;
       tint(); ctx.renderer.shadowMap.autoUpdate = false; function sh() { ctx.renderer.shadowMap.needsUpdate = true; } sh();
       function move(e) { var b = el.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width - .5); ty = ((e.clientY - b.top) / b.height - .5); }
@@ -248,10 +248,10 @@
       api.aim = function (k) { var s = api.spot(k); aim(s.x, s.y); vf.classList.remove('snap'); void vf.offsetWidth; vf.classList.add('snap'); };
       api.sync = function () { var n = Object.keys(st.found).length; if (!st.out) cake.set(n); };
       api.go = function (k) { hop[k] = 0; };
-      api.puff = function () { cake.blow(); };
+      api.puff = function () { cake.blow(); vf.classList.remove('on'); };
       api.sync();
       return {
-        resize: function (w, hh) { var asp = w / hh, need = 4.75, t = Math.tan(27 / 2 * Math.PI / 180); base = Math.max(need / (t * asp), 3.55 / t); ctx.camera.position.set(0, base * .46, base * .89); ctx.camera.lookAt(0, .62, 0); },
+        resize: function (w, hh) { var asp = w / hh, need = 4.75, t = Math.tan(27 / 2 * Math.PI / 180); base = Math.max(need / (t * asp), (asp < 1.4 ? 3.95 : 3.55) / t); ctx.camera.position.set(0, base * .46, base * .89); ctx.camera.lookAt(0, asp < 1.4 ? .3 : .62, 0); },
         pick: function (o) { var k = o.userData.key; if (k) api.find(k); },
         frame: function (t, dt) {
           var still = window.ND.calm(); px += (tx - px) * Math.min(1, dt * 3); pz += (ty - pz) * Math.min(1, dt * 3);
@@ -273,7 +273,7 @@
       if (onFind) onFind(k);
     };
     api.blow = function () { st.out = true; if (api.puff) { api.puff(); h.redraw(); } };
-    api.again = function () { st.found = {}; st.out = false; if (api.sync) { api.sync(); h.redraw(); } };
+    api.again = function () { st.found = {}; st.out = false; if (api.sync) { api.sync(); var f = el.querySelector('.pn-finder'); if (f) f.classList.remove('on'); h.redraw(); } };
     api.ready = function () { return !!(h && h.ctx && el.classList.contains('nd-on')); };
     api.dispose = function () { if (h) h.dispose(); var f = el.querySelector('.pn-finder'); if (f) f.remove(); };
     return api;
@@ -295,7 +295,7 @@
       };
       make();
       return {
-        resize: function (w, hh) { var t = Math.tan(13 * Math.PI / 180), d = Math.max(2.35 / (t * w / hh), 1.62 / t); ctx.camera.position.set(0, d * .32 + .8, d * .95); ctx.camera.lookAt(0, 1.05, 0); },
+        resize: function (w, hh) { var t = Math.tan(13 * Math.PI / 180), d = Math.max(2.35 / (t * w / hh), 1.9 / t); ctx.camera.position.set(0, d * .32 + .8, d * .95); ctx.camera.lookAt(0, .74, 0); },
         frame: function (t, dt) { W.rotation.y = window.ND.calm() || PH.isCalm() ? 0 : Math.sin(t * .4) * .16; if (cake) cake.frame(t, dt); },
         dispose: function () { off(); if (cake) cake.dispose(); }
       };

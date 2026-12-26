@@ -149,7 +149,7 @@ def load():
                 message="Roar! Do all the dino tasks together to light Leo's candles.")
     for i, tid in enumerate(LEO_TASKS):
         task = TaskLibrary.BY_ID[tid]
-        app_tables.treasures.add_row(hunt=leo, position=i + 1, kind="task", name=task["text"][:60], clue=task["text"],
+        app_tables.treasures.add_row(hunt=leo, position=i + 1, kind="task", name=C.short(task["text"]), clue=task["text"],
                                      task_id=tid, timer=task["timer"], proof=task["proof"], created=now, is_demo=True)
     for name, topper, colour in (("Leo", "dino", "mint"), ("Ava", "flower", "berry")):
         app_tables.players.add_row(hunt=leo, kid=kid_rows.get(name), name=name, topper=topper, colour=colour,

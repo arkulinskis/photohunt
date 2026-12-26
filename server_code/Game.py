@@ -127,7 +127,7 @@ def lib_voice(t):
 def treasure_dict(t, hide_photo=False):
     hidden = hide_photo and t["kind"] != "task"
     swapped = bool(t["swap"])   # the rain plan put another task here: the old photo and recording don't fit it
-    return {"id": t.get_id(), "position": int(t["position"] or 0), "kind": t["kind"] or "find", "name": t["name"] or "",
+    return {"id": t.get_id(), "position": int(t["position"] or 0), "kind": t["kind"] or "find", "name": C.short(t["clue"], t["name"]) if t["kind"] == "task" else (t["name"] or ""),
             "clue": t["clue"] or "", "photo_key": None if hidden or swapped else Media.link(t["photo_key"]),
             "art": None if hidden else demo_art_url(t["demo_art"]), "has_photo": bool(t["photo_key"] or t["demo_art"]),
             "voice_key": None if swapped else t["voice_key"], "voice_seconds": t["voice_seconds"] or 0, "task_id": t["task_id"],
