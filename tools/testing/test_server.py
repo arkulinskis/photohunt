@@ -452,6 +452,25 @@ assert f["photo"] is not None and f["delete_after"] is None, "old photos never v
 as_user(bob)
 call("get_hq")
 assert f["delete_after"] is None
+# ... and a year after they were taken they go when the grown-up never came back (user's decision, 2026-12-26)
+taken = f["created"]
+f["created"] = now - dt.timedelta(days=364)
+as_user(None); call("get_me")
+assert f["photo"] is not None, "not before the year is over"
+f["created"] = now - dt.timedelta(days=366)
+f["is_demo"] = True
+call("get_me")
+assert f["photo"] is not None, "demo photos stay"
+f["is_demo"] = False
+f["delete_after"] = now + dt.timedelta(days=30)
+call("get_me")
+assert f["photo"] is not None, "a photo with its own date follows that date"
+f["delete_after"] = None
+assert ENDPOINT(key=link).status == 404 and f["photo"] is None, "its address closes too"
+f.update(photo=JPEG, photo_key=raw, delete_after=None)
+call("get_me")
+assert f["photo"] is None and f["photo_key"] is None and f["status"] == "ok", "anybody's visit erases it; the find stays"
+f.update(photo=JPEG, photo_key=raw, delete_after=None, created=taken)
 as_user(cat)
 hq = call("get_hq")
 assert 29 < (f["delete_after"] - now).total_seconds() / 86400 < 31 and [h for h in hq["hunts"] if h["id"] == ph["id"]][0]["photo_info"]["old"]

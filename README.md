@@ -75,7 +75,8 @@ in the lobby, a voice riddle hunt. Little Sam's Photo Bingo, code **BINGO9**, is
 - **Photos deleted by default**: a child's photo can be opened for 7 days (class hunts: until the end of that day), then by
   nobody; the file is erased with the next visit of anybody (there is no background job). The grown-up can download all
   photos (a zip made in the browser) or choose a later date. Photos from before this version get 30 days, counted from the
-  day their grown-up opens Party HQ or the album. Photo addresses are signed and close by themselves within two hours
+  day their grown-up opens Party HQ or the album; if that never happens they are erased one year after they were taken.
+  Photo addresses are signed and close by themselves within two hours
   (`server_code/Photos.py`, `Media.link`).
 - **Party in ten minutes** (`#plan`, works signed out): ages, number of children, place and mood give tasks, fair teams, a
   run-sheet and paper (`Party.party_plan`, `Party.create_party`, `PartyContent.py`).

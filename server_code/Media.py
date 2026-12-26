@@ -18,6 +18,7 @@ import anvil.server
 from anvil.tables import app_tables
 import anvil.tables as tables
 
+from . import Photos
 from . import common as C
 
 MAX_PHOTO = 3 * 1024 * 1024    # the browser shrinks photos to ~1024 px JPEG (~150 KB) before sending
@@ -155,8 +156,8 @@ def photo_file(key, **kw):
     f = app_tables.finds.get(photo_key=key)
     if f is None or f["photo"] is None:
         return _missing()
-    if f["delete_after"] is not None and f["delete_after"] <= C.now():
-        f.update(photo=None, photo_key=None, delete_after=None)
+    if Photos.expired(f):
+        Photos.erase(f)
         return _missing()
     return _serve(f["photo"], key, store=False)
 
